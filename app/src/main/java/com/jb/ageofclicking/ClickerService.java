@@ -5,10 +5,12 @@ import android.content.Intent;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.os.IBinder;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.Button;
 
 public class ClickerService extends Service {
 
@@ -26,6 +28,8 @@ public class ClickerService extends Service {
     private View overlay;
     private WindowManager windowManager;
 
+    private Clicker clicker = new Clicker();
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -38,6 +42,15 @@ public class ClickerService extends Service {
 //        params.y = 200;
 
         windowManager.addView(overlay, params);
+
+
+        // Event listeners to start / stop automatic clicking
+        Button startClickerButton = overlay.findViewById(R.id.startClicker);
+        startClickerButton.setOnClickListener(view -> clicker.startClicker(view));
+
+        Button stopClickerButton = overlay.findViewById(R.id.stopClicker);
+        stopClickerButton.setOnClickListener(view -> clicker.stopClicker(view));
+
     }
 
     @Override
@@ -46,7 +59,8 @@ public class ClickerService extends Service {
         return START_STICKY;
     }
 
-    @Override public void onDestroy() {
+    @Override
+    public void onDestroy() {
         super.onDestroy();
         if (overlay != null) {
             windowManager.removeView(overlay);
@@ -57,4 +71,5 @@ public class ClickerService extends Service {
     public IBinder onBind(Intent i) {
         return null;
     }
+
 }
