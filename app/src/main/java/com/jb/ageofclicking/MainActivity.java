@@ -1,16 +1,11 @@
 package com.jb.ageofclicking;
 
-import android.content.Context;
 import android.content.Intent;
-import android.graphics.PixelFormat;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.util.Log;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.WindowManager;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -38,6 +33,11 @@ public class MainActivity extends AppCompatActivity {
             );
             startActivityForResult(intent, 1234);
         }
+
+//        if (!Settings.)
+        Intent openSettings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+        openSettings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_HISTORY);
+        startActivity(openSettings);
     }
 
     public void start(View view) {
