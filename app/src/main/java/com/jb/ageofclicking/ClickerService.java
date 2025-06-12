@@ -79,10 +79,14 @@ public class ClickerService extends AccessibilityService {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        //TODO add intent to return to main activity and close
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.putExtra("EXIT", true);
+        startActivity(intent);
     }
 
     public void startClicker(View view) {
@@ -92,6 +96,7 @@ public class ClickerService extends AccessibilityService {
 
     public void stopClicker(View view) {
         Log.i("INFO", "Stopping clicker");
+        this.onDestroy();
     }
 
     public void tap(float x, float y, long duration) {
@@ -100,7 +105,7 @@ public class ClickerService extends AccessibilityService {
         GestureDescription.Builder tapBuilder = new GestureDescription.Builder();
         tapBuilder.addStroke(new GestureDescription.StrokeDescription(tapPath, 1000, duration));
         boolean result = this.dispatchGesture(tapBuilder.build(), null, null);
-        Log.i(TAG, "Gesture succeeded: " + result);
+        Log.i(TAG, "Tap gesture succeeded: " + result);
     }
 
     public void swipe() {
@@ -110,7 +115,7 @@ public class ClickerService extends AccessibilityService {
         GestureDescription.Builder tapBuilder = new GestureDescription.Builder();
         tapBuilder.addStroke(new GestureDescription.StrokeDescription(swipePath, 1000, 500));
         boolean result = this.dispatchGesture(tapBuilder.build(), null, null);
-        Log.i(TAG, "Gesture succeeded: " + result);
+        Log.i(TAG, "Swipe gesture succeeded: " + result);
 
     }
 

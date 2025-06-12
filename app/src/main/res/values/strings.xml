@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">Age of Clicking</string>
+    <string name="clickerStopButton">Close application</string>
+    <string name="clickerStartButton">Start</string>
 </resources>
