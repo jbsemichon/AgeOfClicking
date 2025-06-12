@@ -38,17 +38,6 @@ public class ClickerService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         return;
-//        String packageName = event.getPackageName().toString();
-//        PackageManager packageManager = this.getPackageManager();
-//        try {
-//            ApplicationInfo applicationInfo = packageManager.getApplicationInfo(packageName, 0);
-//            CharSequence applicationLabel = packageManager.getApplicationLabel(applicationInfo);
-//            Log.e(TAG, "App name: " + applicationLabel );
-//        }
-//        catch (PackageManager.NameNotFoundException e) {
-//            Log.e(TAG, "Error creating accessibility service");
-//            throw new RuntimeException(e);
-//        }
     }
 
     @Override
@@ -58,15 +47,12 @@ public class ClickerService extends AccessibilityService {
 
     @Override
     public void onServiceConnected() {
-        super.onServiceConnected();
-        Log.i(TAG, "#######################################################");
-        Log.i(TAG, "Accessibility connected properly");
-        Log.i(TAG, "#######################################################");
     }
 
     @Override
     public void onCreate() {
         super.onCreate();
+        Log.i(TAG, "Creating clicker");
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         overlay = LayoutInflater.from(this).inflate(R.layout.activity_clicker, null);
 
@@ -74,9 +60,6 @@ public class ClickerService extends AccessibilityService {
 //        params.gravity = Gravity.TOP | Gravity.START;
 //        params.x = 100;
 //        params.y = 200;
-
-        windowManager.addView(overlay, params);
-
 
         // Event listeners to start / stop automatic clicking
         Button startClickerButton = overlay.findViewById(R.id.startClicker);
@@ -89,19 +72,20 @@ public class ClickerService extends AccessibilityService {
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
         // If you target O+, you must call startForeground() here
-        return START_STICKY;
+        windowManager.addView(overlay, params);
+        return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
+        //TODO add intent to return to main activity and close
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
     }
 
     public void startClicker(View view) {
-        Log.i("INFO", "Starting clicker");
         tap(500, 1000, 500);
         swipe();
     }
