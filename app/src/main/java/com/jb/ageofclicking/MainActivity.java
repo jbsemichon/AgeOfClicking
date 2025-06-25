@@ -18,6 +18,11 @@ public class MainActivity extends AppCompatActivity {
     
     private static final String TAG = "MAIN_ACTIVITY";
 
+    // TODO: Work still appears to be happening on the main thread causing the application to crash. Need to move entire service onto background thread?
+    // TODO: May need to pass the getApplicationContext() to the constructor.
+    // TODO: I think I need to start the service from the thread's constructor
+    private ClickerThread clickerThread = null;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,7 +32,11 @@ public class MainActivity extends AppCompatActivity {
         if (getIntent().getBooleanExtra("EXIT", false)) {
             finish();
         }
+        if (clickerThread == null) {
+            clickerThread = new ClickerThread(this);
+        }
 
+        // Load start menu
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -36,6 +45,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
+        // Request permissions needed to draw over other apps
         if (!Settings.canDrawOverlays(this)) {
             Intent intent = new Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
@@ -44,6 +54,7 @@ public class MainActivity extends AppCompatActivity {
             startActivityForResult(intent, 1234);
         }
 
+        // Request accessibility permissions
         try {
             if (Settings.Secure.getInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED) == 0) {
                 Intent openSettings = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
@@ -60,12 +71,8 @@ public class MainActivity extends AppCompatActivity {
     public void start(View view) {
         if (Settings.canDrawOverlays(this)) {
             Log.i(TAG, "Start button has been clicked");
-            Intent intent = new Intent(this, ClickerService.class);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                startForegroundService(intent);
-            }
-            else {
-                startService(intent);
+            if (!clickerThread.hasStarted()) {
+                clickerThread.start();
             }
         }
     }

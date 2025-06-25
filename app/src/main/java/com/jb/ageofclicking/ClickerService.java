@@ -44,20 +44,6 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     private View overlay;
     private WindowManager windowManager;
-    private final AtomicBoolean runThread = new AtomicBoolean(false);
-
-    // TODO: Work still appears to be happening on the main thread causing the application to crash. Need to move entire service onto background thread?
-    private final Runnable clickerRunnable = new Runnable() {
-        @Override
-        public void run() {
-            while(runThread.get()) {
-                Log.i("THREAD", "Running strategy");
-                basicGameStrategy();
-            }
-        }
-    };
-
-    private final Thread clickerThread = new Thread(clickerRunnable);
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -101,23 +87,22 @@ public class ClickerService extends AccessibilityService implements Constants {
 //            NotificationChannel channel = new NotificationChannel(CLICKER_THREAD_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
 //            NotificationManager notificationManager = getSystemService(NotificationManager.class);
 //            notificationManager.createNotificationChannel(channel);
-//        }
-//        Notification threadNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_THREAD_CHANNEL_ID)
-//            .setSmallIcon(R.drawable.ic_launcher_foreground)
-//            .setContentTitle("Age of Clicking")
-//            .setContentText("Auto clicker in progress")
-//            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-//            .build();
+//            Notification threadNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_THREAD_CHANNEL_ID)
+//                .setSmallIcon(R.drawable.ic_launcher_foreground)
+//                .setContentTitle("Age of Clicking")
+//                .setContentText("Auto clicker in progress")
+//                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+//                .build();
 //
-//        startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, threadNotification);
-        clickerThread.start();
+//            startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, threadNotification);
+//        }
         return START_NOT_STICKY;
     }
 
     @Override
     public void onDestroy() {
         super.onDestroy();
-        runThread.set(false);
+        ClickerThread.stopStrategy();
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
@@ -133,9 +118,12 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void startClicker(View view) {
-        Log.i(TAG, "Thread running before: " + runThread.toString());
-        runThread.set(true);
-        Log.i(TAG, "Thread running after: " + runThread.toString());
+        Log.i(TAG, "Thread running before: " + ClickerThread.isRunning());
+        Log.i("THREAD", "Running strategy");
+//        basicGameStrategy();
+//        runThread.set(true);
+        ClickerThread.startStrategy();
+        Log.i(TAG, "Thread running after: " + ClickerThread.isRunning());
     }
 
     private void basicGameStrategy() {
