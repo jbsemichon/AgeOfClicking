@@ -11,6 +11,7 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.util.Log;
+import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -32,8 +33,8 @@ public class ClickerService extends AccessibilityService implements Constants {
     // Pick the right window-type
     private static final int SERVICE_TYPE = OREO_OR_AFTER ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
     private static final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-        WindowManager.LayoutParams.WRAP_CONTENT,
-        WindowManager.LayoutParams.WRAP_CONTENT,
+        WindowManager.LayoutParams.MATCH_PARENT,
+        Constants.CLICKER_OVERLAY_HEIGHT_PX,
         SERVICE_TYPE,
         // Ensure touches outside still go to underlying app
         WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
@@ -66,8 +67,8 @@ public class ClickerService extends AccessibilityService implements Constants {
 
         // Initial position, gravity, etc.
         params.gravity = Gravity.TOP | Gravity.START;
-        params.x = 300;
-        params.y = 850;
+//        params.x = 300;
+//        params.y = 850;
 
         // Event listeners to start / stop automatic clicking
         Button startClickerButton = overlay.findViewById(R.id.startClicker);
