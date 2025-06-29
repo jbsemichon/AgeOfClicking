@@ -7,5 +7,4 @@ public interface Constants {
 
     String CLICKER_THREAD_CHANNEL_ID = "1";
 
-
 }

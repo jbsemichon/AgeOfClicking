@@ -11,7 +11,7 @@ public class ClickerThread extends Thread {
 
     private static String TAG = "CLICKER_THREAD";
 
-    private static AtomicBoolean isRunning = new AtomicBoolean(false);
+    private final static AtomicBoolean isStrategyRunning = new AtomicBoolean(false);
 
     private final AtomicBoolean hasStarted = new AtomicBoolean(false);
 
@@ -25,6 +25,7 @@ public class ClickerThread extends Thread {
 
     @Override
     public void run() {
+        Log.i(TAG, "Started to run");
         hasStarted.set(true);
         Intent intent = new Intent(context, ClickerService.class);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -33,9 +34,9 @@ public class ClickerThread extends Thread {
         else {
             context.startService(intent);
         }
-        Log.i(TAG, "Clicker thread has started");
+        Log.i(TAG, "Started the clicker service");
         while (true) {
-            while(isRunning.get()) {
+            while(isStrategyRunning.get()) {
                 Log.i(TAG, "Running strategy");
                 try {
                     Thread.sleep(2000);
@@ -51,16 +52,16 @@ public class ClickerThread extends Thread {
         return hasStarted.get();
     }
 
-    public static boolean isRunning() {
-        return isRunning.get();
+    public static boolean isStrategyRunning() {
+        return isStrategyRunning.get();
     }
 
     public static void startStrategy() {
-        isRunning.set(true);
+        isStrategyRunning.set(true);
     }
 
     public static void stopStrategy() {
-        isRunning.set(false);
+        isStrategyRunning.set(false);
     }
 
 }

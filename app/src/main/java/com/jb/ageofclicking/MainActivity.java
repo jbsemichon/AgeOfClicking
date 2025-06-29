@@ -2,7 +2,6 @@ package com.jb.ageofclicking;
 
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -18,9 +17,6 @@ public class MainActivity extends AppCompatActivity {
     
     private static final String TAG = "MAIN_ACTIVITY";
 
-    // TODO: Work still appears to be happening on the main thread causing the application to crash. Need to move entire service onto background thread?
-    // TODO: May need to pass the getApplicationContext() to the constructor.
-    // TODO: I think I need to start the service from the thread's constructor
     private ClickerThread clickerThread = null;
 
     @Override

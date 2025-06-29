@@ -22,8 +22,6 @@ import androidx.core.app.NotificationCompat;
 
 import java.util.Timer;
 import java.util.TimerTask;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.lang.Thread;
 
 public class ClickerService extends AccessibilityService implements Constants {
 
@@ -62,11 +60,11 @@ public class ClickerService extends AccessibilityService implements Constants {
     @Override
     public void onCreate() {
         super.onCreate();
-        Log.i(TAG, "Creating clicker");
+        Log.i(TAG, "Creating clicker service");
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        overlay = LayoutInflater.from(this).inflate(R.layout.activity_clicker, null);
+        overlay = LayoutInflater.from(this).inflate(R.layout.service_clicker, null);
 
-//        // Initial position, gravity, etc.
+        // Initial position, gravity, etc.
         params.gravity = Gravity.TOP | Gravity.START;
         params.x = 300;
         params.y = 850;
@@ -81,21 +79,22 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
-        // If you target O+, you must call startForeground() here
         windowManager.addView(overlay, params);
-//        if (OREO_OR_AFTER) {
-//            NotificationChannel channel = new NotificationChannel(CLICKER_THREAD_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
-//            NotificationManager notificationManager = getSystemService(NotificationManager.class);
-//            notificationManager.createNotificationChannel(channel);
-//            Notification threadNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_THREAD_CHANNEL_ID)
-//                .setSmallIcon(R.drawable.ic_launcher_foreground)
-//                .setContentTitle("Age of Clicking")
-//                .setContentText("Auto clicker in progress")
-//                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-//                .build();
-//
-//            startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, threadNotification);
-//        }
+        if (OREO_OR_AFTER) {
+            // Since we support Oreo+, we have to call startForeground() otherwise app crashes
+            NotificationChannel channel = new NotificationChannel(CLICKER_THREAD_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+            Notification threadNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_THREAD_CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("Age of Clicking")
+                .setContentText("Auto clicker in progress")
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .build();
+
+            startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, threadNotification);
+        }
+        Log.i(TAG, "Starting clicker service");
         return START_NOT_STICKY;
     }
 
@@ -118,12 +117,11 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void startClicker(View view) {
-        Log.i(TAG, "Thread running before: " + ClickerThread.isRunning());
-        Log.i("THREAD", "Running strategy");
+        Log.i(TAG, "Strategy running before: " + ClickerThread.isStrategyRunning());
 //        basicGameStrategy();
 //        runThread.set(true);
         ClickerThread.startStrategy();
-        Log.i(TAG, "Thread running after: " + ClickerThread.isRunning());
+        Log.i(TAG, "Thread running after: " + ClickerThread.isStrategyRunning());
     }
 
     private void basicGameStrategy() {
