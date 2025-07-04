@@ -132,18 +132,30 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     private void basicGameStrategy() {
         beginGame();
+        scheduleSteps(new CallableFunction[] { this::clickThirdSkill, this::spawnHero }, Constants.GAME_DURATION);
+        scheduleSteps(new CallableFunction[] { this::endGame }, Constants.GAME_DURATION + 10);
+        scheduleSteps(new CallableFunction[] { this::clickToPreviousBattle}, Constants.GAME_DURATION + 17);
+    }
+
+    private void scheduleSteps(CallableFunction[] steps, int delay) {
         new Timer().schedule(
             new TimerTask() {
                 @Override
                 public void run() {
-                Log.i("BASIC_STRATEGY", "Running strategy's second part");
-                clickThirdSkill();
-                spawnHero();
-                endGame();
+                    for (int i = 0; i < steps.length; i++) {
+                        try {
+                            steps[i].runAction();
+                            Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
+                        }
+                        catch (Exception e) {
+                            Log.i(TAG, "Error executing step: " + i + " of strategy.");
+                        }
+                    }
                 }
             },
-            30 * 1000
+            delay * 1000L
         );
+
     }
 
     private void beginGame() {
@@ -152,6 +164,14 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     private void endGame() {
         tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
+    }
+
+    private void clickToPreviousBattle() {
+        tap(Coordinates.PREVIOUS_BATTLE_X, Coordinates.PREVIOUS_BATTLE_Y);
+    }
+
+    private void clickToNextBattle() {
+        tap(Coordinates.NEXT_BATTLE_X, Coordinates.NEXT_BATTLE_Y);
     }
 
     private void clickFirstSkill() {
