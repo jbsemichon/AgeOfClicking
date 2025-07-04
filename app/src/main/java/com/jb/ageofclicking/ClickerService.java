@@ -11,7 +11,6 @@ import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -65,10 +64,8 @@ public class ClickerService extends AccessibilityService implements Constants {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         overlay = LayoutInflater.from(this).inflate(R.layout.service_clicker, null);
 
-        // Initial position, gravity, etc.
+        // Set overlay's position otherwise it won't appear in the correct place
         params.gravity = Gravity.TOP | Gravity.START;
-//        params.x = 300;
-//        params.y = 850;
 
         // Event listeners to start / stop automatic clicking
         Button startClickerButton = overlay.findViewById(R.id.startClicker);
@@ -102,7 +99,6 @@ public class ClickerService extends AccessibilityService implements Constants {
     @Override
     public void onDestroy() {
         super.onDestroy();
-        ClickerThread.stopStrategy();
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
@@ -113,16 +109,25 @@ public class ClickerService extends AccessibilityService implements Constants {
         startActivity(intent);
     }
 
+    /**
+     * Called when the clicker's stop button is clicked.
+     * Closes the clicker service and returns to the main activity.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
     public void stopClicker(View view) {
         this.onDestroy();
     }
 
+    /**
+     * Called when the clicker's start button is clicked.
+     * Launches the chosen strategy.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
     public void startClicker(View view) {
-        Log.i(TAG, "Strategy running before: " + ClickerThread.isStrategyRunning());
-//        basicGameStrategy();
-//        runThread.set(true);
-        ClickerThread.startStrategy();
-        Log.i(TAG, "Thread running after: " + ClickerThread.isStrategyRunning());
+        Log.i(TAG, "Strategy running");
+        basicGameStrategy();
     }
 
     private void basicGameStrategy() {
@@ -131,14 +136,14 @@ public class ClickerService extends AccessibilityService implements Constants {
             new TimerTask() {
                 @Override
                 public void run() {
-                    clickThirdSkill();
-                    spawnHero();
-                    endGame();
+                Log.i("BASIC_STRATEGY", "Running strategy's second part");
+                clickThirdSkill();
+                spawnHero();
+                endGame();
                 }
             },
-            60 * 1000
+            30 * 1000
         );
-        Log.i(TAG, "Finished basic game strategy");
     }
 
     private void beginGame() {

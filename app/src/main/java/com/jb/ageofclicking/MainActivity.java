@@ -2,6 +2,7 @@ package com.jb.ageofclicking;
 
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.util.Log;
@@ -17,8 +18,6 @@ public class MainActivity extends AppCompatActivity {
     
     private static final String TAG = "MAIN_ACTIVITY";
 
-    private ClickerThread clickerThread = null;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,9 +26,6 @@ public class MainActivity extends AppCompatActivity {
         // Stop app when we find the special EXIT flag
         if (getIntent().getBooleanExtra("EXIT", false)) {
             finish();
-        }
-        if (clickerThread == null) {
-            clickerThread = new ClickerThread(this);
         }
 
         // Load start menu
@@ -64,11 +60,21 @@ public class MainActivity extends AppCompatActivity {
         Log.i(TAG, "Main view has been created");
     }
 
+    /**
+     * Called when the start button on the main activity is clicked.
+     * Launches the clicker service.
+     *
+     * @param view Not used but required by the onClick listener
+     */
     public void start(View view) {
         if (Settings.canDrawOverlays(this)) {
             Log.i(TAG, "Start button has been clicked");
-            if (!clickerThread.hasStarted()) {
-                clickerThread.start();
+            Intent intent = new Intent(this, ClickerService.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent);
+            }
+            else {
+                startService(intent);
             }
         }
     }
