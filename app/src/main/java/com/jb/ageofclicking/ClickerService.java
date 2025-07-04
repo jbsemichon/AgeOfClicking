@@ -68,8 +68,11 @@ public class ClickerService extends AccessibilityService implements Constants {
         params.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
-        Button startClickerButton = overlay.findViewById(R.id.startClicker);
+        Button startClickerButton = overlay.findViewById(R.id.startBasicStrategy);
         startClickerButton.setOnClickListener(this::startClicker);
+
+        Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
+        repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
 
         Button stopClickerButton = overlay.findViewById(R.id.stopClicker);
         stopClickerButton.setOnClickListener(this::stopClicker);
@@ -130,13 +133,56 @@ public class ClickerService extends AccessibilityService implements Constants {
         basicGameStrategy();
     }
 
+    /**
+     * Called when the clicker's start button is clicked.
+     * Launches the chosen repeat strategy.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
+    public void startRepeatClicker(View view) {
+        Log.i(TAG, "Strategy running");
+        repeatStrategy(this::basicGameStrategy, Constants.GAME_DURATION + 15);
+    }
+
+    /**
+     * Simplest strategy which waits for all waves to have ended
+     * before using the third skill and hero to win the game.
+     * Then closes the game and returns to the previous battle.
+     * Relies on push skill being in third slot and no additional
+     * screen being displayed after game has ended.
+     */
     private void basicGameStrategy() {
         beginGame();
         scheduleSteps(new CallableFunction[] { this::clickThirdSkill, this::spawnHero }, Constants.GAME_DURATION);
         scheduleSteps(new CallableFunction[] { this::endGame }, Constants.GAME_DURATION + 10);
-        scheduleSteps(new CallableFunction[] { this::clickToPreviousBattle}, Constants.GAME_DURATION + 17);
+        scheduleSteps(new CallableFunction[] { this::clickToPreviousBattle}, Constants.GAME_DURATION + 13);
     }
 
+    /**
+     * Continually executes a strategy by calling it every given number of seconds
+     *
+     * @param strategy The strategy to execute repeatedly.
+     * @param delay The time to wait before starting another run of the strategy.
+     */
+    private void repeatStrategy(CallableFunction strategy, int delay) {
+        strategy.runAction();
+        new Timer().schedule(
+            new TimerTask() {
+                @Override
+                public void run() {
+                    repeatStrategy(strategy, delay);
+                }
+            },
+            delay * 1000L
+        );
+    }
+
+    /**
+     * Schedule the given steps to be executed in turn in the future.
+     *
+     * @param steps Steps to be executed.
+     * @param delay Delay before the first step is executed in seconds.
+     */
     private void scheduleSteps(CallableFunction[] steps, int delay) {
         new Timer().schedule(
             new TimerTask() {

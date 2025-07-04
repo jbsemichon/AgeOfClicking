@@ -7,7 +7,7 @@ public interface Constants {
     long DELAY_BETWEEN_STEPS = 500L;
 
     int GAME_DURATION = 110;
-    int CLICKER_OVERLAY_HEIGHT_PX = 200;
+    int CLICKER_OVERLAY_HEIGHT_PX = 300;
 
     String CLICKER_THREAD_CHANNEL_ID = "1";
 
