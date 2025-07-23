@@ -40,6 +40,8 @@ public class ClickerService extends AccessibilityService implements Constants {
         PixelFormat.TRANSLUCENT
     );
 
+    private boolean isRunning = false;
+    
     private View overlay;
     private WindowManager windowManager;
 
@@ -83,17 +85,17 @@ public class ClickerService extends AccessibilityService implements Constants {
         windowManager.addView(overlay, params);
         if (OREO_OR_AFTER) {
             // Since we support Oreo+, we have to call startForeground() otherwise app crashes
-            NotificationChannel channel = new NotificationChannel(CLICKER_THREAD_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationChannel channel = new NotificationChannel(CLICKER_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);
-            Notification threadNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_THREAD_CHANNEL_ID)
+            Notification clickerNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle("Age of Clicking")
                 .setContentText("Auto clicker in progress")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .build();
 
-            startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, threadNotification);
+            startForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE, clickerNotification);
         }
         Log.i(TAG, "Starting clicker service");
         return START_NOT_STICKY;
@@ -119,6 +121,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @param view Not used but required by the onClick listener.
      */
     public void stopClicker(View view) {
+        isRunning = false;
         this.onDestroy();
     }
 
@@ -130,6 +133,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     public void startClicker(View view) {
         Log.i(TAG, "Strategy running");
+        isRunning = true;
         basicGameStrategy();
     }
 
@@ -141,6 +145,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Strategy running");
+        isRunning = true;
         repeatStrategy(this::basicGameStrategy, Constants.GAME_DURATION + 15);
     }
 
@@ -154,17 +159,21 @@ public class ClickerService extends AccessibilityService implements Constants {
     private void basicGameStrategy() {
         beginGame();
         scheduleSteps(new CallableFunction[] { this::clickThirdSkill, this::spawnHero }, Constants.GAME_DURATION);
-        scheduleSteps(new CallableFunction[] { this::endGame }, Constants.GAME_DURATION + 10);
-        scheduleSteps(new CallableFunction[] { this::clickToPreviousBattle}, Constants.GAME_DURATION + 13);
+        scheduleSteps(new CallableFunction[] { this::endGame }, Constants.GAME_DURATION + 12);
+        scheduleSteps(new CallableFunction[] { this::clickToPreviousBattle}, Constants.GAME_DURATION + 14);
     }
 
     /**
-     * Continually executes a strategy by calling it every given number of seconds
+     * Continually executes a strategy by calling it every given number of seconds.
+     * Only stops isRunning is set to false.
      *
      * @param strategy The strategy to execute repeatedly.
      * @param delay The time to wait before starting another run of the strategy.
      */
     private void repeatStrategy(CallableFunction strategy, int delay) {
+        if (!isRunning) {
+            return;
+        }
         strategy.runAction();
         new Timer().schedule(
             new TimerTask() {

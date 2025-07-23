@@ -1,6 +1,12 @@
 package com.jb.ageofclicking;
 
+import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.hardware.display.VirtualDisplay;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -43,7 +49,7 @@ public class MainActivity extends AppCompatActivity {
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:" + getPackageName())
             );
-            startActivityForResult(intent, 1234);
+            startActivity(intent);
         }
 
         // Request accessibility permissions
@@ -78,5 +84,22 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
+
+//    public void test(View view) {
+//        Log.i(TAG, "Starting test activity");
+//        MediaProjectionManager projectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+//        startActivityForResult(
+//            projectionManager.createScreenCaptureIntent(),
+//            SCREEN_CAPTURE_REQUEST
+//        );
+//    }
+//
+//    @Override
+//    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+//        super.onActivityResult(requestCode, resultCode, data);
+//        if (requestCode == SCREEN_CAPTURE_REQUEST && resultCode == RESULT_OK) {
+//            startCapture(data);
+//        }
+//    }
 
 }

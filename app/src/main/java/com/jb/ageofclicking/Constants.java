@@ -6,9 +6,10 @@ public interface Constants {
     long TAP_DURATION = 50L;
     long DELAY_BETWEEN_STEPS = 500L;
 
-    int GAME_DURATION = 110;
+    int GAME_DURATION = 85;
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
 
-    String CLICKER_THREAD_CHANNEL_ID = "1";
+    String CLICKER_CHANNEL_ID = "1";
+    String MEDIA_PROJECTION_CHANNEL_ID = "2";
 
 }
