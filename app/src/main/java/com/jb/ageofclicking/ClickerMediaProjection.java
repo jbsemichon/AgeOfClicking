@@ -1,64 +1,89 @@
-//package com.jb.ageofclicking;
-//
-//import android.app.Notification;
-//import android.app.NotificationChannel;
-//import android.app.NotificationManager;
-//import android.app.Service;
-//import android.content.Context;
-//import android.content.Intent;
-//import android.content.pm.ServiceInfo;
-//import android.content.res.Resources;
-//import android.graphics.Bitmap;
-//import android.graphics.PixelFormat;
-//import android.hardware.display.DisplayManager;
-//import android.hardware.display.VirtualDisplay;
-//import android.media.Image;
-//import android.media.ImageReader;
-//import android.media.projection.MediaProjection;
-//import android.media.projection.MediaProjectionManager;
-//import android.os.Build;
-//import android.os.Environment;
-//import android.os.Handler;
-//import android.os.IBinder;
-//import android.os.Looper;
-//import android.util.Log;
-//
-//import androidx.annotation.Nullable;
-//import androidx.core.app.NotificationCompat;
-//import androidx.core.app.ServiceCompat;
-//
-//import java.io.File;
-//import java.io.FileOutputStream;
-//import java.io.IOException;
-//import java.nio.ByteBuffer;
-//
-//public class ClickerMediaProjection extends Service implements Constants {
-//
-//    private static final String TAG = "MEDIA_PROJECTION";
-//
-//    public static final String ACTION_START = "com.jb.ageofclicking.ACTION_START";
-//    public static final String ACTION_STOP = "com.jb.ageofclicking.ACTION_STOP";
-//    public static final String EXTRA_RESULT_CODE = "com.jb.ageofclicking.EXTRA_RESULT_CODE";
-//    public static final String EXTRA_DATA = "com.jb.ageofclicking.EXTRA_DATA";
-//
-//    private static final int NOTIFICATION_ID = 123;
-//    private static final int SCREEN_CAPTURE_REQUEST = 1111;
-//
-//    private MediaProjection mediaProjection;
-//    private MediaProjectionManager mediaProjectionManager;
-//
-//    private Bitmap latestImage;
-//    private ImageReader imageReader;
-//    private VirtualDisplay virtualDisplay;
-//    private MediaProjection projection;
-//
-//    @Override
-//    public void onCreate() {
-//        super.onCreate();
-//        mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
-//        createNotificationChannel();
-//    }
-//
+package com.jb.ageofclicking;
+
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.content.res.Resources;
+import android.graphics.Bitmap;
+import android.graphics.PixelFormat;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.Build;
+import android.os.Environment;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
+import android.util.Log;
+
+import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+
+public class ClickerMediaProjection extends Service implements Constants {
+
+    private static final String TAG = "MEDIA_PROJECTION";
+
+    public static final String ACTION_START = "com.jb.ageofclicking.ACTION_START";
+    public static final String ACTION_STOP = "com.jb.ageofclicking.ACTION_STOP";
+    public static final String EXTRA_RESULT_CODE = "com.jb.ageofclicking.EXTRA_RESULT_CODE";
+    public static final String EXTRA_DATA = "com.jb.ageofclicking.EXTRA_DATA";
+
+    private static final int NOTIFICATION_ID = 123;
+    private static final int SCREEN_CAPTURE_REQUEST = 1111;
+
+    private MediaProjection mediaProjection;
+    private MediaProjectionManager mediaProjectionManager;
+
+    private Bitmap latestImage;
+    private ImageReader imageReader;
+    private VirtualDisplay virtualDisplay;
+    private MediaProjection projection;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+        createNotificationChannel();
+        startForeground(NOTIFICATION_ID, createNotification());
+
+        // Create capture intent
+        Log.i(TAG, "About to launch intent");
+        Intent intent = mediaProjectionManager.createScreenCaptureIntent();
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        Log.i(TAG, "Launched intent");
+    }
+
+    private void createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel serviceChannel = new NotificationChannel(MEDIA_PROJECTION_CHANNEL_ID, "Media Projection Channel", NotificationManager.IMPORTANCE_DEFAULT);
+            NotificationManager manager = getSystemService(NotificationManager.class);
+            manager.createNotificationChannel(serviceChannel);
+        }
+    }
+
+    private Notification createNotification() {
+        return new NotificationCompat.Builder(getApplicationContext(), MEDIA_PROJECTION_CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setContentTitle("Age of Clicking")
+            .setContentText("Screen Recording Active")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .build();
+    }
+
 //    @Override
 //    public int onStartCommand(Intent intent, int flags, int startId) {
 //        String action = intent.getAction();
@@ -160,23 +185,6 @@
 //        // }
 //    }
 //
-//    private void createNotificationChannel() {
-//        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-//            NotificationChannel serviceChannel = new NotificationChannel(MEDIA_PROJECTION_CHANNEL_ID, "Media Projection Channel", NotificationManager.IMPORTANCE_DEFAULT);
-//            NotificationManager manager = getSystemService(NotificationManager.class);
-//            manager.createNotificationChannel(serviceChannel);
-//        }
-//    }
-//
-//    private void createNotification() {
-//        Notification notification = new NotificationCompat.Builder(getApplicationContext(), MEDIA_PROJECTION_CHANNEL_ID)
-//            .setSmallIcon(android.R.drawable.ic_media_play)
-//            .setContentTitle("Age of Clicking")
-//            .setContentText("Screen Recording Active")
-//            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-//            .build();
-//    }
-//
 //    private void startCapture(Intent data) {
 //        MediaProjectionManager projectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
 //        projection = projectionManager.getMediaProjection(RESULT_OK, data);
@@ -261,10 +269,10 @@
 //        }
 //    }
 //
-//    @Nullable
-//    @Override
-//    public IBinder onBind(Intent intent) {
-//        return null;
-//    }
-//
-//}
+    @Nullable
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+}

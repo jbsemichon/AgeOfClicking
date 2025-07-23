@@ -85,15 +85,22 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-//    public void test(View view) {
-//        Log.i(TAG, "Starting test activity");
-//        MediaProjectionManager projectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
-//        startActivityForResult(
-//            projectionManager.createScreenCaptureIntent(),
-//            SCREEN_CAPTURE_REQUEST
-//        );
-//    }
-//
+    public void test(View view) {
+        // Launches the dialog for screen recording
+        MediaProjectionManager mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+        Intent intent = mediaProjectionManager.createScreenCaptureIntent();
+        startActivityForResult(intent, 4242);
+
+        // Launches the service to handle screen recording
+        intent = new Intent(this, ClickerMediaProjection.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(intent);
+        }
+        else {
+            startService(intent);
+        }
+    }
+
 //    @Override
 //    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
 //        super.onActivityResult(requestCode, resultCode, data);
