@@ -2,10 +2,6 @@ package com.jb.ageofclicking;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.hardware.display.VirtualDisplay;
-import android.media.ImageReader;
-import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
@@ -19,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+
+import com.jb.ageofclicking.Constants;
 
 public class MainActivity extends AppCompatActivity {
     
@@ -89,24 +87,26 @@ public class MainActivity extends AppCompatActivity {
         // Launches the dialog for screen recording
         MediaProjectionManager mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         Intent intent = mediaProjectionManager.createScreenCaptureIntent();
-        startActivityForResult(intent, 4242);
-
-        // Launches the service to handle screen recording
-        intent = new Intent(this, ClickerMediaProjection.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(intent);
-        }
-        else {
-            startService(intent);
-        }
+        startActivityForResult(intent, Constants.SCREEN_CAPTURE_REQUEST);
     }
 
-//    @Override
-//    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-//        super.onActivityResult(requestCode, resultCode, data);
-//        if (requestCode == SCREEN_CAPTURE_REQUEST && resultCode == RESULT_OK) {
-//            startCapture(data);
-//        }
-//    }
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == Constants.SCREEN_CAPTURE_REQUEST && resultCode == RESULT_OK) {
+            Log.i(TAG, "Screen capture request was successful. Launching service");
+            
+            // Launches the service to handle screen recording
+            Intent intent = new Intent(this, ClickerMediaProjection.class);
+            intent.putExtra("resultCode", resultCode);
+            intent.putExtra("data", data);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startForegroundService(intent);
+            }
+            else {
+                startService(intent);
+            }
+        }
+    }
 
 }

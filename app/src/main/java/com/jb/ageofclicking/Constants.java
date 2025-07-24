@@ -9,6 +9,8 @@ public interface Constants {
     int GAME_DURATION = 85;
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
 
+    int SCREEN_CAPTURE_REQUEST = 12345;
+
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
 
