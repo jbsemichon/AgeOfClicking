@@ -10,8 +10,16 @@ public interface Constants {
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
 
     int SCREEN_CAPTURE_REQUEST = 12345;
+    long IMAGE_CHECK_INTERVAL = 1000L;
 
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
+
+    String START_BUTTON_COLOUR = "#00A3FF";
+    String CLOSE_BUTTON_COLOUR = "#F9585F";
+
+    String SHARED_STORE_NAME = "com.jb.ageofclicking.PIXEL_STORE";
+    String SHARED_STORAGE_PIXEL_KEY = "PIXEL";
+
 
 }

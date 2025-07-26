@@ -6,8 +6,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ServiceInfo;
-import android.content.res.Resources;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
@@ -17,7 +16,6 @@ import android.media.ImageReader;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
 import android.os.Build;
-import android.os.Environment;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
@@ -26,14 +24,11 @@ import android.util.Log;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
-import androidx.core.app.ServiceCompat;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.Date;
 
-public class ClickerMediaProjection extends Service implements Constants {
+public class ClickerMediaProjection extends Service implements Constants, Coordinates {
 
     private static final String TAG = "MEDIA_PROJECTION";
 
@@ -46,6 +41,9 @@ public class ClickerMediaProjection extends Service implements Constants {
     private VirtualDisplay virtualDisplay;
 
     private MediaProjection.Callback mediaProjectionCallback;
+
+    private String lastPixelRead = "";
+    private long imageLastReadAt = new Date().getTime();
 
     @Override
     public void onCreate() {
@@ -100,11 +98,11 @@ public class ClickerMediaProjection extends Service implements Constants {
         int screenH = metrics.heightPixels;
         int screenDpi = metrics.densityDpi;
 
-        // 1. Create ImageReader to receive screen images
+        // Create ImageReader to receive screen images
         imageReader = ImageReader.newInstance(screenW, screenH, PixelFormat.RGBA_8888, 2);
 
         mediaProjection.registerCallback(mediaProjectionCallback, null);
-        // 2. Feed its surface into a VirtualDisplay
+        // Feed its surface into a VirtualDisplay
         virtualDisplay = mediaProjection.createVirtualDisplay(
             "ScreenCapture",
             screenW, screenH, screenDpi,
@@ -112,7 +110,7 @@ public class ClickerMediaProjection extends Service implements Constants {
             imageReader.getSurface(), null, null
         );
 
-        // 3. Listen for the next available Image
+        // Listen for the next available Image
         imageReader.setOnImageAvailableListener(
             this::onImageAvailable,
             new Handler(Looper.getMainLooper())
@@ -122,17 +120,25 @@ public class ClickerMediaProjection extends Service implements Constants {
 
     private void onImageAvailable(ImageReader reader) {
         Image image = reader.acquireLatestImage();
+        long currentTime =  new Date().getTime();
         if (image == null) {
-            Log.i(TAG, "No image was found");
+            Log.i(TAG, "Couldn't read image");
             return;
         }
+        if ((currentTime - imageLastReadAt) < IMAGE_CHECK_INTERVAL) {
+            image.close();
+            return;
+        }
+
+        imageLastReadAt = currentTime;
         Log.i(TAG, "Image available and not null");
-        // 1. Convert to full‐screen Bitmap
-        Image.Plane plane    = image.getPlanes()[0];
-        ByteBuffer buffer    = plane.getBuffer();
-        int pixelStride      = plane.getPixelStride();
-        int rowStride        = plane.getRowStride();
-        int rowPadding       = rowStride - pixelStride * image.getWidth();
+
+        // Convert to full‐screen Bitmap
+        Image.Plane plane = image.getPlanes()[0];
+        ByteBuffer buffer = plane.getBuffer();
+        int pixelStride = plane.getPixelStride();
+        int rowStride = plane.getRowStride();
+        int rowPadding = rowStride - pixelStride * image.getWidth();
 
         Bitmap fullBmp = Bitmap.createBitmap(
             image.getWidth() + rowPadding / pixelStride,
@@ -142,18 +148,12 @@ public class ClickerMediaProjection extends Service implements Constants {
         fullBmp.copyPixelsFromBuffer(buffer);
         image.close();
 
-        // 2. Define your region (e.g., x=100,y=200 size=300×200)
-        int x = 100, y = 200, regionW = 300, regionH = 200;
-        Bitmap regionBmp = Bitmap.createBitmap(
-            fullBmp, x, y, regionW, regionH
-        );
+        Log.i(TAG, "Bitmap width: " + fullBmp.getWidth() + ", height: " + fullBmp.getHeight());
+        long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
+        Log.i(TAG, "Bit map created. Pixel (" + END_GAME_BUTTON_X + ", " + END_GAME_BUTTON_Y + "): " + pixel);
+        Log.i(TAG, "Hex value without alpha channel: " + String.format("#%06X", (0xFFFFFF & pixel)));
+        savePixelToStorage(String.format("#%06X", (0xFFFFFF & pixel)));
         fullBmp.recycle();
-
-        Log.i(TAG, "Bit map created. Pixel (100, 100): " + regionBmp.getPixel(100, 100));
-
-        // 3. Use the region bitmap (display or save)
-//        runOnUiThread(() -> imageView.setImageBitmap(regionBmp));
-//        saveBitmap(regionBmp);
     }
 
     private void stopProjection() {
@@ -171,6 +171,12 @@ public class ClickerMediaProjection extends Service implements Constants {
         }
     }
 
+    private void savePixelToStorage(String pixel) {
+        SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = sharedPrefs.edit();
+        editor.putString(SHARED_STORAGE_PIXEL_KEY, pixel);
+        editor.apply();
+    }
 
     @Nullable
     @Override

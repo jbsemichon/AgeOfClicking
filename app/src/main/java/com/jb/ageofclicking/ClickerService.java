@@ -5,7 +5,9 @@ import android.accessibilityservice.GestureDescription;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Path;
 import android.graphics.PixelFormat;
@@ -146,7 +148,8 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        repeatStrategy(this::basicGameStrategy, Constants.GAME_DURATION + 15);
+        // TODO Need to figure out how to time this well with the new strategy
+        repeatStrategy(this::autoDetectEndStrategy, Constants.GAME_DURATION + 15);
     }
 
     /**
@@ -164,8 +167,20 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     /**
+     * Waits for the basic game duration before using the third skill
+     * and launching the hero. Will auto detect when the game has ended
+     * before closing it and returning to the previous battle.
+     * Relies on push skill being in third slot and no additional
+     * screen being displayed after game has ended.
+     */
+    private void autoDetectEndStrategy() {
+        beginGame();
+        scheduleSteps(new CallableFunction[] { this::clickThirdSkill, this::spawnHero, this::detectGameEnd, this::endGame, this::clickToPreviousBattle }, Constants.GAME_DURATION);
+    }
+
+    /**
      * Continually executes a strategy by calling it every given number of seconds.
-     * Only stops isRunning is set to false.
+     * Only stops if isRunning is set to false.
      *
      * @param strategy The strategy to execute repeatedly.
      * @param delay The time to wait before starting another run of the strategy.
@@ -219,6 +234,23 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     private void endGame() {
         tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
+    }
+
+    /**
+     * Uses the media projection to detect when the game has ended.
+     * Will only return when it detects the game has ended.
+     */
+    private void detectGameEnd() {
+        String pixel = readStoredPixel();
+        while (!CLOSE_BUTTON_COLOUR.equals(pixel)) {
+            Log.i(TAG, "Read pixel value: " + pixel);
+        }
+    }
+
+    private String readStoredPixel() {
+        SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
+        return sharedPrefs.getString(SHARED_STORAGE_PIXEL_KEY, "#000000");
+
     }
 
     private void clickToPreviousBattle() {
