@@ -131,7 +131,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         }
 
         imageLastReadAt = currentTime;
-        Log.i(TAG, "Image available and not null");
 
         // Convert to full‐screen Bitmap
         Image.Plane plane = image.getPlanes()[0];
@@ -148,10 +147,7 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         fullBmp.copyPixelsFromBuffer(buffer);
         image.close();
 
-        Log.i(TAG, "Bitmap width: " + fullBmp.getWidth() + ", height: " + fullBmp.getHeight());
         long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
-        Log.i(TAG, "Bit map created. Pixel (" + END_GAME_BUTTON_X + ", " + END_GAME_BUTTON_Y + "): " + pixel);
-        Log.i(TAG, "Hex value without alpha channel: " + String.format("#%06X", (0xFFFFFF & pixel)));
         savePixelToStorage(String.format("#%06X", (0xFFFFFF & pixel)));
         fullBmp.recycle();
     }

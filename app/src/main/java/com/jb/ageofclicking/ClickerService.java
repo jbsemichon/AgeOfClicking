@@ -136,7 +136,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        basicGameStrategy();
+        runStrategy(this::basicGameStrategy);
     }
 
     /**
@@ -148,8 +148,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        // TODO Need to figure out how to time this well with the new strategy
-        repeatStrategy(this::autoDetectEndStrategy, Constants.GAME_DURATION + 15);
+        runStrategy(this::autoDetectEndStrategy);
     }
 
     /**
@@ -175,30 +174,26 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     private void autoDetectEndStrategy() {
         beginGame();
-        scheduleSteps(new CallableFunction[] { this::clickThirdSkill, this::spawnHero, this::detectGameEnd, this::endGame, this::clickToPreviousBattle }, Constants.GAME_DURATION);
+        scheduleSteps(new CallableFunction[] {
+            this::clickThirdSkill,
+            this::spawnHero,
+            this::detectGameEnd,
+            this::endGame,
+            this::clickToPreviousBattle,
+            () -> runStrategy(this::autoDetectEndStrategy)
+        }, Constants.GAME_DURATION);
     }
 
     /**
-     * Continually executes a strategy by calling it every given number of seconds.
-     * Only stops if isRunning is set to false.
+     * Checks if a strategy should be run and then execute is.
      *
      * @param strategy The strategy to execute repeatedly.
-     * @param delay The time to wait before starting another run of the strategy.
      */
-    private void repeatStrategy(CallableFunction strategy, int delay) {
+    private void runStrategy(CallableFunction strategy) {
         if (!isRunning) {
             return;
         }
         strategy.runAction();
-        new Timer().schedule(
-            new TimerTask() {
-                @Override
-                public void run() {
-                    repeatStrategy(strategy, delay);
-                }
-            },
-            delay * 1000L
-        );
     }
 
     /**
@@ -225,7 +220,6 @@ public class ClickerService extends AccessibilityService implements Constants {
             },
             delay * 1000L
         );
-
     }
 
     private void beginGame() {
@@ -243,7 +237,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     private void detectGameEnd() {
         String pixel = readStoredPixel();
         while (!CLOSE_BUTTON_COLOUR.equals(pixel)) {
-            Log.i(TAG, "Read pixel value: " + pixel);
+            pixel = readStoredPixel();
         }
     }
 
