@@ -2,4 +2,9 @@
     <string name="app_name">Age of Clicking</string>
     <string name="clickerStopButton">Close application</string>
     <string name="clickerStartButton">Start</string>
+    <string name="iconRepeatUnicode">\u21BA</string>
+    <string name="iconRepeatEmoji">🔄</string>
+    <string name="iconPlayUnicode">\u25B6</string>
+    <string name="iconPlayEmoji">▶️</string>
+    <string name="iconClose">\u274C</string>
 </resources>
