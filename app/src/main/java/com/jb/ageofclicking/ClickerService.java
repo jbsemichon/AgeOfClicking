@@ -148,7 +148,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        runStrategy(this::autoDetectEndStrategy);
+        runStrategy(this::autoDetectFinalWaveStrategy);
     }
 
     /**
@@ -184,6 +184,19 @@ public class ClickerService extends AccessibilityService implements Constants {
         }, Constants.GAME_DURATION);
     }
 
+    private void autoDetectFinalWaveStrategy() {
+        beginGame();
+        scheduleSteps(new CallableFunction[] {
+            this::detectFinalWave,
+            this::clickThirdSkill,
+            this::spawnHero,
+            this::detectGameEnd,
+            this::endGame,
+            this::clickToPreviousBattle,
+            () -> runStrategy(this::autoDetectEndStrategy)
+        }, 5);
+    }
+
     /**
      * Checks if a strategy should be run and then execute is.
      *
@@ -207,15 +220,15 @@ public class ClickerService extends AccessibilityService implements Constants {
             new TimerTask() {
                 @Override
                 public void run() {
-                    for (int i = 0; i < steps.length; i++) {
-                        try {
-                            steps[i].runAction();
-                            Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
-                        }
-                        catch (Exception e) {
-                            Log.i(TAG, "Error executing step: " + i + " of strategy.");
-                        }
+                for (int i = 0; i < steps.length; i++) {
+                    try {
+                        steps[i].runAction();
+                        Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
                     }
+                    catch (Exception e) {
+                        Log.i(TAG, "Error executing step: " + i + " of strategy.");
+                    }
+                }
                 }
             },
             delay * 1000L
@@ -235,16 +248,34 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the game has ended.
      */
     private void detectGameEnd() {
-        String pixel = readStoredPixel();
-        while (!CLOSE_BUTTON_COLOUR.equals(pixel)) {
-            pixel = readStoredPixel();
+        String pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME);
+        while (!pixel.equals(CLOSE_BUTTON_COLOUR)) {
+            pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME);
         }
     }
 
-    private String readStoredPixel() {
-        SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
-        return sharedPrefs.getString(SHARED_STORAGE_PIXEL_KEY, "#000000");
+    /**
+     * Uses the media projection to detect when the final wave has started.
+     * Will only return when it detects the third wave has started.
+     */
+    private void detectFinalWave() {
+        String pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT);
+        while (!pixel.equals(FINAL_WAVE_COLOUR)) {
+            pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT);
+        }
+    }
 
+    /**
+     * Reads the pixel stored in the shared storage under the given key.
+     * Returns #000000 if the key is invalid or it has no value.
+     *
+     * @param key Key associated with the pixel value to read.
+     * @return String representing the given pixel's colour if the key is valid.
+     * #000000 otherwise.
+     */
+    private String readPixel(String key) {
+        SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
+        return sharedPrefs.getString(key, "#000000");
     }
 
     private void clickToPreviousBattle() {

@@ -10,16 +10,19 @@ public interface Constants {
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
 
     int SCREEN_CAPTURE_REQUEST = 12345;
-    long IMAGE_CHECK_INTERVAL = 1000L;
+    long IMAGE_CHECK_INTERVAL = 1000L;                          // Delay to wait before reading the screen again for a new image
 
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
 
     String START_BUTTON_COLOUR = "#00A3FF";
     String CLOSE_BUTTON_COLOUR = "#F9585F";
+    String NORMAL_WAVE_COLOUR = "#42495C";
+    String FINAL_WAVE_COLOUR = "#D05353";
 
     String SHARED_STORE_NAME = "com.jb.ageofclicking.PIXEL_STORE";
-    String SHARED_STORAGE_PIXEL_KEY = "PIXEL";
+    String SHARED_STORAGE_PIXEL_KEY_END_GAME = "END_GAME_PIXEL";
+    String SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT = "WAVE_ANNOUNCEMENT_PIXEL";
 
 
 }

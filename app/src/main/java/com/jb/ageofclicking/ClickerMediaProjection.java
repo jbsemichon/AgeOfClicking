@@ -148,7 +148,9 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         image.close();
 
         long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
-        savePixelToStorage(String.format("#%06X", (0xFFFFFF & pixel)));
+        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME, String.format("#%06X", (0xFFFFFF & pixel)));
+        pixel = fullBmp.getPixel(WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
+        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, String.format("#%06X", (0xFFFFFF & pixel)));
         fullBmp.recycle();
     }
 
@@ -167,10 +169,16 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         }
     }
 
-    private void savePixelToStorage(String pixel) {
+    /**
+     * Saves the given pixel to the shared storage under the given key.
+     *
+     * @param key To save the pixel under
+     * @param pixel To save
+     */
+    private void savePixelToStorage(String key, String pixel) {
         SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = sharedPrefs.edit();
-        editor.putString(SHARED_STORAGE_PIXEL_KEY, pixel);
+        editor.putString(key, pixel);
         editor.apply();
     }
 

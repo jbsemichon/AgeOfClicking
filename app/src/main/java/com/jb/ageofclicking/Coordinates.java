@@ -36,4 +36,7 @@ public interface Coordinates {
     int EMPTY_SPACE_X = 260;
     int EMPTY_SPACE_Y = 280;
 
+    int WAVE_ANNOUNCEMENT_X = 648;
+    int WAVE_ANNOUNCEMENT_Y = 580;
+
 }
