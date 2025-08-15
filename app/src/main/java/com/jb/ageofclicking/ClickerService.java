@@ -136,7 +136,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        runStrategy(this::basicGameStrategy);
+        basicGameStrategy();
     }
 
     /**
@@ -148,7 +148,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Strategy running");
         isRunning = true;
-        runStrategy(this::autoDetectFinalWaveStrategy);
+        autoDetectEndStrategy();
     }
 
     /**
@@ -180,7 +180,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::detectGameEnd,
             this::endGame,
             this::clickToPreviousBattle,
-            () -> runStrategy(this::autoDetectEndStrategy)
+            this::autoDetectEndStrategy
         }, Constants.GAME_DURATION);
     }
 
@@ -199,24 +199,13 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::detectGameEnd,
             this::endGame,
             this::clickToPreviousBattle,
-            () -> runStrategy(this::autoDetectFinalWaveStrategy)
+            this::autoDetectFinalWaveStrategy
         }, 5);
     }
 
     /**
-     * Checks if a strategy should be run and then execute is.
-     *
-     * @param strategy The strategy to execute repeatedly.
-     */
-    private void runStrategy(CallableFunction strategy) {
-        if (!isRunning) {
-            return;
-        }
-        strategy.runAction();
-    }
-
-    /**
      * Schedule the given steps to be executed in turn in the future.
+     * Will check if the strategy should still run before each step.
      *
      * @param steps Steps to be executed.
      * @param delay Delay before the first step is executed in seconds.
@@ -228,6 +217,9 @@ public class ClickerService extends AccessibilityService implements Constants {
                 public void run() {
                 for (int i = 0; i < steps.length; i++) {
                     try {
+                        if (!isRunning) {
+                            return;
+                        }
                         steps[i].runAction();
                         Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
                     }
@@ -271,8 +263,8 @@ public class ClickerService extends AccessibilityService implements Constants {
      * leaving the base.
      *
      * Issue with this method is the screen shakes when damage is dealt
-     * therefore it is not reliable beccause the light gate will be
-     * broken even when no wave is present and get's stuck because it
+     * therefore it is not reliable because the light gate will be
+     * broken even when no wave is present and gets stuck because it
      * never detects it closing. Would need to use freeze skill in
      * second slot to make temporarily reliable.
      *

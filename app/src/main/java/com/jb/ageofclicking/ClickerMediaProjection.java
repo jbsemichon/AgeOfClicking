@@ -42,7 +42,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 
     private MediaProjection.Callback mediaProjectionCallback;
 
-    private String lastPixelRead = "";
     private long imageLastReadAt = new Date().getTime();
 
     @Override
