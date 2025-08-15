@@ -39,4 +39,7 @@ public interface Coordinates {
     int WAVE_ANNOUNCEMENT_X = 648;
     int WAVE_ANNOUNCEMENT_Y = 580;
 
+    int WAVE_GATE_TOP_PIXEL_X = 969;
+    int WAVE_GATE_TOP_PIXEL_Y = 1038;
+
 }

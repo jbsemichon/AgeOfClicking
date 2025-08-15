@@ -184,6 +184,12 @@ public class ClickerService extends AccessibilityService implements Constants {
         }, Constants.GAME_DURATION);
     }
 
+    /**
+     * Auto detects when the final wave is being launched before
+     * using the third skill and spawning the hero.
+     * Relies on push skill being in third slot and no additional
+     * screen being displayed after game has ended.
+     */
     private void autoDetectFinalWaveStrategy() {
         beginGame();
         scheduleSteps(new CallableFunction[] {
@@ -193,7 +199,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::detectGameEnd,
             this::endGame,
             this::clickToPreviousBattle,
-            () -> runStrategy(this::autoDetectEndStrategy)
+            () -> runStrategy(this::autoDetectFinalWaveStrategy)
         }, 5);
     }
 
@@ -226,7 +232,7 @@ public class ClickerService extends AccessibilityService implements Constants {
                         Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
                     }
                     catch (Exception e) {
-                        Log.i(TAG, "Error executing step: " + i + " of strategy.");
+                        Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
                     }
                 }
                 }
@@ -248,10 +254,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the game has ended.
      */
     private void detectGameEnd() {
-        String pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME);
-        while (!pixel.equals(CLOSE_BUTTON_COLOUR)) {
-            pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME);
-        }
+        while (!readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
     }
 
     /**
@@ -259,9 +262,28 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the third wave has started.
      */
     private void detectFinalWave() {
-        String pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT);
-        while (!pixel.equals(FINAL_WAVE_COLOUR)) {
-            pixel = readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT);
+        while (!readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
+    }
+
+    /**
+     * Uses the media projection to detect when a wave has started.
+     * Only returns when the given number of waves have been detected
+     * leaving the base.
+     *
+     * Issue with this method is the screen shakes when damage is dealt
+     * therefore it is not reliable beccause the light gate will be
+     * broken even when no wave is present and get's stuck because it
+     * never detects it closing. Would need to use freeze skill in
+     * second slot to make temporarily reliable.
+     *
+     * @param waveCount Number of waves to detect.
+     */
+    private void detectWave(int waveCount) {
+        final LightGate waveGate = new LightGate(getApplicationContext());
+        for (int i = 0; i < waveCount; i++) {
+            while(!waveGate.isGateBroken());
+            while(waveGate.isGateBroken());
+            Log.i(TAG, "Wave " + i + " has left the base");
         }
     }
 

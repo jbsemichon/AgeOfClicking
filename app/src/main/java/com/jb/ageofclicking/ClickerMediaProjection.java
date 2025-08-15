@@ -151,6 +151,12 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME, String.format("#%06X", (0xFFFFFF & pixel)));
         pixel = fullBmp.getPixel(WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
         savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, String.format("#%06X", (0xFFFFFF & pixel)));
+
+        for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
+            pixel = fullBmp.getPixel(WAVE_GATE_TOP_PIXEL_X, WAVE_GATE_TOP_PIXEL_Y + i);
+            savePixelToStorage(LightGate.PIXEL_COLUMN_PREFIX + i, String.format("#%06X", (0xFFFFFF & pixel)));
+        }
+
         fullBmp.recycle();
     }
 
