@@ -11,6 +11,12 @@ public interface Coordinates {
     int START_GAME_BUTTON_X = 529;
     int START_GAME_BUTTON_Y = 1680;             // Top is ~1593
 
+    int UPGRADES_MENU_X = 793;
+    int UPGRADES_MENU_Y = 2250;
+
+    int HERO_MENU_X = 915;
+    int HERO_MENU_Y = 1998;
+
     // Clicks on end button both when there are and when there aren't skulls
     int END_GAME_BUTTON_X = 570;
     int END_GAME_BUTTON_Y = 1638;
@@ -42,4 +48,60 @@ public interface Coordinates {
     int WAVE_GATE_TOP_PIXEL_X = 969;
     int WAVE_GATE_TOP_PIXEL_Y = 1038;
 
+    int ITEM_UPGRADE_BUTTON_X = 915;
+    int ITEM_UPGRADE_BUTTON_Y = 1593;
+
+    int ITEM_CLOSE_BUTTON_X = 545;
+    int ITEM_CLOSE_BUTTON_Y = 1895;
+
+    int ITEM_CLOSE_ALL_BUTTON_X = 552;
+    int ITEM_CLOSE_ALL_BUTTON_Y = 1993;
+
+    int ITEM_SWIPE_START_X = 780;
+    int ITEM_SWIPE_START_Y = 1773;
+
+    int ITEM_SWIPE_END_X = 780;
+    int ITEM_SWIPE_END_Y = 1042;
+
+    int ITEM_NECKLACE_X = 198;
+    int ITEM_NECKLACE_Y = 855;
+
+    int ITEM_RING_X = 174;
+    int ITEM_RING_Y = 1073;
+
+    int ITEM_SWORD_1_X = 186;
+    int ITEM_SWORD_1_Y = 1270;
+
+    int ITEM_SWORD_2_X = 915;
+    int ITEM_SWORD_2_Y = 1243;
+
+    int ITEM_HELMET_X = 882;
+    int ITEM_HELMET_Y = 883;
+
+    int ITEM_ARMOUR_X = 884;
+    int ITEM_ARMOUR_Y = 1076;
+
+    int[][] ITEM_LOCATIONS = new int[][] {
+        { ITEM_NECKLACE_X, ITEM_NECKLACE_Y },
+        { ITEM_RING_X, ITEM_RING_Y },
+        { ITEM_SWORD_1_X, ITEM_SWORD_1_Y },
+        { ITEM_HELMET_X, ITEM_HELMET_Y },
+        { ITEM_ARMOUR_X, ITEM_ARMOUR_Y },
+    };
+
+    int[][] ITEM_COORDINATES_X = new int[][] {
+        { 211, 419, 680, 902 },
+        { 211, 419, 680, 902 },
+        { 211, 419, 680, 902 },
+        { 211, 419, 680, 902 },
+        { 211, 419, 680, 902 }
+    };
+
+    int[][] ITEM_COORDINATES_Y = new int[][] {
+        { 1176, 1176, 1176, 1176 },
+        { 1467, 1467, 1467, 1467 },
+        { 1063, 1063, 1063, 1063 },
+        { 1332, 1332, 1332, 1332 },
+        { 1613, 1613, 1613, 1613 }
+    };
 }

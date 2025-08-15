@@ -7,21 +7,21 @@
     android:layout_height="75dp">
 
     <Button
-        android:id="@+id/startBasicStrategy"
+        android:id="@+id/startRepeatStrategy"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
-        android:text="@string/iconPlayEmoji"
+        android:text="@string/iconRepeatEmoji"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
     <Button
-        android:id="@+id/startRepeatStrategy"
+        android:id="@+id/upgradeItems"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="128dp"
-        android:text="@string/iconRepeatEmoji"
+        android:text="@string/iconPlayEmoji"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

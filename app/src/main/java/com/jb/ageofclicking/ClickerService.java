@@ -22,6 +22,7 @@ import android.widget.Button;
 
 import androidx.core.app.NotificationCompat;
 
+import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -72,8 +73,8 @@ public class ClickerService extends AccessibilityService implements Constants {
         params.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
-        Button startClickerButton = overlay.findViewById(R.id.startBasicStrategy);
-        startClickerButton.setOnClickListener(this::startClicker);
+        Button startClickerButton = overlay.findViewById(R.id.upgradeItems);
+        startClickerButton.setOnClickListener(this::startUpgradingItems);
 
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
         repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
@@ -261,12 +262,13 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Uses the media projection to detect when a wave has started.
      * Only returns when the given number of waves have been detected
      * leaving the base.
-     *
      * Issue with this method is the screen shakes when damage is dealt
      * therefore it is not reliable because the light gate will be
      * broken even when no wave is present and gets stuck because it
      * never detects it closing. Would need to use freeze skill in
      * second slot to make temporarily reliable.
+     * Uncomment code to save pixel values in media projection code
+     * if you want to use again.
      *
      * @param waveCount Number of waves to detect.
      */
@@ -290,6 +292,38 @@ public class ClickerService extends AccessibilityService implements Constants {
     private String readPixel(String key) {
         SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         return sharedPrefs.getString(key, "#000000");
+    }
+
+    public void startUpgradingItems(View view) {
+        isRunning = true;
+        scheduleSteps(new CallableFunction[] {
+            this::clickToHeroMenu,
+            this::upgradeAllItems
+        }, 1);
+    }
+
+    public void upgradeAllItems() {
+        for (int i = 0; i < Coordinates.ITEM_LOCATIONS.length; i++) {
+            tapWithPause(Coordinates.ITEM_LOCATIONS[i][0], Coordinates.ITEM_LOCATIONS[i][1], Constants.ITEM_UPGRADE_PAUSE);
+            for (int j = 0; j < Coordinates.ITEM_COORDINATES_X.length; j++) {
+                if (j == 2) {
+                    swipeWithPause(Coordinates.ITEM_SWIPE_START_X, Coordinates.ITEM_SWIPE_START_Y, Coordinates.ITEM_SWIPE_END_X, Coordinates.ITEM_SWIPE_END_Y);
+                }
+                for (int k = 0; k < Coordinates.ITEM_COORDINATES_X[j].length; k++) {
+                    if (!isRunning) {
+                        return;
+                    }
+                    tapWithPause(Coordinates.ITEM_COORDINATES_X[j][k], Coordinates.ITEM_COORDINATES_Y[j][k], Constants.ITEM_UPGRADE_PAUSE + Constants.IMAGE_CHECK_INTERVAL);
+                    if (readPixel(SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON).equals(UPGRADABLE_ITEM_COLOUR)) {
+                        tapWithPause(Coordinates.ITEM_UPGRADE_BUTTON_X, Coordinates.ITEM_UPGRADE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+                    }
+                    tapWithPause(Coordinates.ITEM_CLOSE_BUTTON_X, Coordinates.ITEM_CLOSE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+                }
+            }
+            tapWithPause(Coordinates.ITEM_CLOSE_ALL_BUTTON_X, Coordinates.ITEM_CLOSE_ALL_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+        }
+        isRunning = false;
+        Log.i(TAG, "All items upgraded");
     }
 
     private void clickToPreviousBattle() {
@@ -316,6 +350,11 @@ public class ClickerService extends AccessibilityService implements Constants {
         tap(Coordinates.SPAWN_HERO_X, Coordinates.SPAWN_HERO_Y);
     }
 
+    private void clickToHeroMenu() {
+        tapWithPause(Coordinates.UPGRADES_MENU_X, Coordinates.UPGRADES_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
+        tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
+    }
+
     private void tap(float x, float y) {
         Path tapPath = new Path();
         tapPath.moveTo(x, y);
@@ -325,14 +364,33 @@ public class ClickerService extends AccessibilityService implements Constants {
         Log.i(TAG, "Tap gesture succeeded: " + result);
     }
 
-    private void swipe() {
+    private void swipe(int startX, int startY, int endX, int endY) {
         Path swipePath = new Path();
-        swipePath.moveTo(1080, 1200);
-        swipePath.lineTo(600, 1200);
+        swipePath.moveTo(startX, startY);
+        swipePath.lineTo(endX, endY);
         GestureDescription.Builder tapBuilder = new GestureDescription.Builder();
-        tapBuilder.addStroke(new GestureDescription.StrokeDescription(swipePath, 1000, 500));
+        tapBuilder.addStroke(new GestureDescription.StrokeDescription(swipePath, 50, 150));
         boolean result = this.dispatchGesture(tapBuilder.build(), null, null);
         Log.i(TAG, "Swipe gesture succeeded: " + result);
     }
 
+    private void tapWithPause(int x, int y, long pauseDuration) {
+        tap(x, y);
+        pause(pauseDuration);
+    }
+
+    private void swipeWithPause(int startX, int startY, int endX, int endY) {
+        swipe(startX, startY, endX, endY);
+        pause(Constants.ITEM_UPGRADE_PAUSE);
+    }
+
+    /**
+     * Pauses the main thread for the given duration
+     *
+     * @param duration Duration to pause for in milliseconds
+     */
+    private void pause(long duration) {
+        long currentTime = new Date().getTime();
+        while ((new Date().getTime() - currentTime) < duration);
+    }
 }

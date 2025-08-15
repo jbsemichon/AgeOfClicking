@@ -5,6 +5,7 @@ public interface Constants {
     long TAP_DELAY = 10L;
     long TAP_DURATION = 50L;
     long DELAY_BETWEEN_STEPS = 500L;                            // Delay in milliseconds between each step of a strategy
+    long ITEM_UPGRADE_PAUSE = 500L;                             // Delay between taps when upgrading items
 
     int GAME_DURATION = 85;
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
@@ -19,10 +20,12 @@ public interface Constants {
     String CLOSE_BUTTON_COLOUR = "#F9585F";
     String NORMAL_WAVE_COLOUR = "#42495C";
     String FINAL_WAVE_COLOUR = "#D05353";
+    String UPGRADABLE_ITEM_COLOUR = "#00A3FF";
 
     String SHARED_STORE_NAME = "com.jb.ageofclicking.PIXEL_STORE";
     String SHARED_STORAGE_PIXEL_KEY_END_GAME = "END_GAME_PIXEL";
     String SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT = "WAVE_ANNOUNCEMENT_PIXEL";
+    String SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON = "ITEM_UPGRADE_BUTTON_PIXEL";
 
 
 }
