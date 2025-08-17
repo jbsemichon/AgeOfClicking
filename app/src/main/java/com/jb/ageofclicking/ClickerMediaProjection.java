@@ -34,6 +34,8 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 
     private static final int NOTIFICATION_ID = 123;
 
+    public static final ScreenImage lastImage = new ScreenImage();
+
     private MediaProjection mediaProjection;
     private MediaProjectionManager mediaProjectionManager;
 
@@ -146,19 +148,24 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         fullBmp.copyPixelsFromBuffer(buffer);
         image.close();
 
-        long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
-        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME, String.format("#%06X", (0xFFFFFF & pixel)));
-        pixel = fullBmp.getPixel(WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
-        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, String.format("#%06X", (0xFFFFFF & pixel)));
-        pixel = fullBmp.getPixel(ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
-        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, String.format("#%06X", (0xFFFFFF & pixel)));
+        ClickerMediaProjection.lastImage.setImage(fullBmp);
+        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_END_GAME, END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
+        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
+//        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
+
+//        long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
+//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME, String.format("#%06X", (0xFFFFFF & pixel)));
+//        pixel = fullBmp.getPixel(WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
+//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, String.format("#%06X", (0xFFFFFF & pixel)));
+//        pixel = fullBmp.getPixel(ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
+//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, String.format("#%06X", (0xFFFFFF & pixel)));
 
 //        for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
 //            pixel = fullBmp.getPixel(WAVE_GATE_TOP_PIXEL_X, WAVE_GATE_TOP_PIXEL_Y + i);
 //            savePixelToStorage(LightGate.PIXEL_COLUMN_PREFIX + i, String.format("#%06X", (0xFFFFFF & pixel)));
 //        }
 
-        fullBmp.recycle();
+//        fullBmp.recycle();
     }
 
     private void stopProjection() {
@@ -174,19 +181,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
             imageReader.close();
             imageReader = null;
         }
-    }
-
-    /**
-     * Saves the given pixel to the shared storage under the given key.
-     *
-     * @param key To save the pixel under
-     * @param pixel To save
-     */
-    private void savePixelToStorage(String key, String pixel) {
-        SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = sharedPrefs.edit();
-        editor.putString(key, pixel);
-        editor.apply();
     }
 
     @Nullable

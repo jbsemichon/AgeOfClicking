@@ -247,7 +247,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the game has ended.
      */
     private void detectGameEnd() {
-        while (!readPixel(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
     }
 
     /**
@@ -255,7 +255,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the third wave has started.
      */
     private void detectFinalWave() {
-        while (!readPixel(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
     }
 
     /**
@@ -289,7 +289,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @return String representing the given pixel's colour if the key is valid.
      * #000000 otherwise.
      */
-    private String readPixel(String key) {
+    private String readPixelFromSharedStorage(String key) {
         SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         return sharedPrefs.getString(key, "#000000");
     }
@@ -303,24 +303,36 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void upgradeAllItems() {
+        String pixel;
+        pause(Constants.ITEM_UPGRADE_PAUSE + Constants.IMAGE_CHECK_INTERVAL);
         for (int i = 0; i < Coordinates.ITEM_LOCATIONS.length; i++) {
+            pixel = ClickerMediaProjection.lastImage.readPixel(Coordinates.ITEM_LOCATIONS_UPGRADABLE[i][0], Coordinates.ITEM_LOCATIONS_UPGRADABLE[i][1]);
+            if (!pixel.equals(ITEM_UPGRADABLE_COLOUR)) {
+                continue;
+            }
             tapWithPause(Coordinates.ITEM_LOCATIONS[i][0], Coordinates.ITEM_LOCATIONS[i][1], Constants.ITEM_UPGRADE_PAUSE);
+            pause(Constants.IMAGE_CHECK_INTERVAL);
             for (int j = 0; j < Coordinates.ITEM_COORDINATES_X.length; j++) {
                 if (j == 2) {
                     swipeWithPause(Coordinates.ITEM_SWIPE_START_X, Coordinates.ITEM_SWIPE_START_Y, Coordinates.ITEM_SWIPE_END_X, Coordinates.ITEM_SWIPE_END_Y);
+                    pause(Constants.IMAGE_CHECK_INTERVAL);
                 }
                 for (int k = 0; k < Coordinates.ITEM_COORDINATES_X[j].length; k++) {
                     if (!isRunning) {
                         return;
                     }
-                    tapWithPause(Coordinates.ITEM_COORDINATES_X[j][k], Coordinates.ITEM_COORDINATES_Y[j][k], Constants.ITEM_UPGRADE_PAUSE + Constants.IMAGE_CHECK_INTERVAL);
-                    if (readPixel(SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON).equals(UPGRADABLE_ITEM_COLOUR)) {
+                    pixel = ClickerMediaProjection.lastImage.readPixel(Coordinates.ITEM_PROGRESS_COORDINATES_X[j][k], Coordinates.ITEM_PROGRESS_COORDINATES_Y[j][k]);
+                    if (pixel.equals(ITEM_EQUIPPED_UPGRADABLE_COLOUR) || pixel.equals(ITEM_NON_EQUIPPED_UPGRADABLE_COLOUR)) {
+                        tapWithPause(Coordinates.ITEM_COORDINATES_X[j][k], Coordinates.ITEM_COORDINATES_Y[j][k], Constants.ITEM_UPGRADE_PAUSE);
                         tapWithPause(Coordinates.ITEM_UPGRADE_BUTTON_X, Coordinates.ITEM_UPGRADE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+                        tapWithPause(Coordinates.ITEM_CLOSE_BUTTON_X, Coordinates.ITEM_CLOSE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+                        pause(Constants.IMAGE_CHECK_INTERVAL);
+                        k = 0;                  // In case item needs to be upgraded multiple times
                     }
-                    tapWithPause(Coordinates.ITEM_CLOSE_BUTTON_X, Coordinates.ITEM_CLOSE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
                 }
             }
             tapWithPause(Coordinates.ITEM_CLOSE_ALL_BUTTON_X, Coordinates.ITEM_CLOSE_ALL_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+            pause(Constants.IMAGE_CHECK_INTERVAL);
         }
         isRunning = false;
         Log.i(TAG, "All items upgraded");

@@ -65,21 +65,33 @@ public interface Coordinates {
 
     int ITEM_NECKLACE_X = 198;
     int ITEM_NECKLACE_Y = 855;
+    int ITEM_NECKLACE_UPGRADABLE_X = 248;
+    int ITEM_NECKLACE_UPGRADABLE_Y = 788;
 
     int ITEM_RING_X = 174;
     int ITEM_RING_Y = 1073;
+    int ITEM_RING_UPGRADABLE_X = 248;
+    int ITEM_RING_UPGRADABLE_Y = 987;
 
     int ITEM_SWORD_1_X = 186;
     int ITEM_SWORD_1_Y = 1270;
-
-    int ITEM_SWORD_2_X = 915;
-    int ITEM_SWORD_2_Y = 1243;
+    int ITEM_SWORD_1_UPGRADABLE_X = 248;
+    int ITEM_SWORD_1_UPGRADABLE_Y = 1190;
 
     int ITEM_HELMET_X = 882;
     int ITEM_HELMET_Y = 883;
+    int ITEM_HELMET_UPGRADABLE_X = 983;
+    int ITEM_HELMET_UPGRADABLE_Y = 784;
 
     int ITEM_ARMOUR_X = 884;
     int ITEM_ARMOUR_Y = 1076;
+    int ITEM_ARMOUR_UPGRADABLE_X = 983;
+    int ITEM_ARMOUR_UPGRADABLE_Y = 987;
+
+    int ITEM_SWORD_2_X = 915;
+    int ITEM_SWORD_2_Y = 1243;
+    int ITEM_SWORD_2_UPGRADABLE_X = 983;
+    int ITEM_SWORD_2_UPGRADABLE_Y = 1190;
 
     int[][] ITEM_LOCATIONS = new int[][] {
         { ITEM_NECKLACE_X, ITEM_NECKLACE_Y },
@@ -87,6 +99,14 @@ public interface Coordinates {
         { ITEM_SWORD_1_X, ITEM_SWORD_1_Y },
         { ITEM_HELMET_X, ITEM_HELMET_Y },
         { ITEM_ARMOUR_X, ITEM_ARMOUR_Y },
+    };
+
+    int[][] ITEM_LOCATIONS_UPGRADABLE = new int[][] {
+        { ITEM_NECKLACE_UPGRADABLE_X, ITEM_NECKLACE_UPGRADABLE_Y },
+        { ITEM_RING_UPGRADABLE_X, ITEM_RING_UPGRADABLE_Y },
+        { ITEM_SWORD_1_UPGRADABLE_X, ITEM_SWORD_1_UPGRADABLE_Y },
+        { ITEM_HELMET_UPGRADABLE_X, ITEM_HELMET_UPGRADABLE_Y },
+        { ITEM_ARMOUR_UPGRADABLE_X, ITEM_ARMOUR_UPGRADABLE_Y }
     };
 
     int[][] ITEM_COORDINATES_X = new int[][] {
@@ -103,5 +123,21 @@ public interface Coordinates {
         { 1063, 1063, 1063, 1063 },
         { 1332, 1332, 1332, 1332 },
         { 1613, 1613, 1613, 1613 }
+    };
+
+    int[][] ITEM_PROGRESS_COORDINATES_X = new int[][] {
+        { 237, 471, 721, 960 },
+        { 237, 471, 721, 960 },
+        { 237, 471, 721, 960 },
+        { 237, 471, 721, 960 },
+        { 237, 471, 721, 960 }
+    };
+
+    int[][] ITEM_PROGRESS_COORDINATES_Y = new int[][] {
+        { 1344, 1344, 1344, 1344 },
+        { 1647, 1647, 1647, 1647 },
+        { 1196, 1196, 1196, 1196 },
+        { 1501, 1501, 1501, 1501 },
+        { 1794, 1794, 1794, 1794 }
     };
 }
