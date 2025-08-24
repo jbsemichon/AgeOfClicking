@@ -39,9 +39,6 @@ public interface Coordinates {
     int NEXT_BATTLE_X = 836;
     int NEXT_BATTLE_Y = 1690;
 
-    int EMPTY_SPACE_X = 260;
-    int EMPTY_SPACE_Y = 280;
-
     int WAVE_ANNOUNCEMENT_X = 648;
     int WAVE_ANNOUNCEMENT_Y = 580;
 
@@ -93,7 +90,7 @@ public interface Coordinates {
     int ITEM_SWORD_2_UPGRADABLE_X = 983;
     int ITEM_SWORD_2_UPGRADABLE_Y = 1190;
 
-    int[][] ITEM_LOCATIONS = new int[][] {
+    int[][] ITEM_LOCATIONS = new int[][] {                                          // The location of groups of items on the hero page
         { ITEM_NECKLACE_X, ITEM_NECKLACE_Y },
         { ITEM_RING_X, ITEM_RING_Y },
         { ITEM_SWORD_1_X, ITEM_SWORD_1_Y },
@@ -101,7 +98,7 @@ public interface Coordinates {
         { ITEM_ARMOUR_X, ITEM_ARMOUR_Y },
     };
 
-    int[][] ITEM_LOCATIONS_UPGRADABLE = new int[][] {
+    int[][] ITEM_LOCATIONS_UPGRADABLE = new int[][] {                               // The location of the red dot indicating if a group of items is upgradable
         { ITEM_NECKLACE_UPGRADABLE_X, ITEM_NECKLACE_UPGRADABLE_Y },
         { ITEM_RING_UPGRADABLE_X, ITEM_RING_UPGRADABLE_Y },
         { ITEM_SWORD_1_UPGRADABLE_X, ITEM_SWORD_1_UPGRADABLE_Y },
@@ -109,7 +106,7 @@ public interface Coordinates {
         { ITEM_ARMOUR_UPGRADABLE_X, ITEM_ARMOUR_UPGRADABLE_Y }
     };
 
-    int[][] ITEM_COORDINATES_X = new int[][] {
+    int[][] ITEM_COORDINATES_X = new int[][] {                                      // X coordinates of all items in a group of items
         { 211, 419, 680, 902 },
         { 211, 419, 680, 902 },
         { 211, 419, 680, 902 },
@@ -117,7 +114,7 @@ public interface Coordinates {
         { 211, 419, 680, 902 }
     };
 
-    int[][] ITEM_COORDINATES_Y = new int[][] {
+    int[][] ITEM_COORDINATES_Y = new int[][] {                                      // Y coordinates of all items in a group of items
         { 1176, 1176, 1176, 1176 },
         { 1467, 1467, 1467, 1467 },
         { 1063, 1063, 1063, 1063 },
@@ -125,18 +122,18 @@ public interface Coordinates {
         { 1613, 1613, 1613, 1613 }
     };
 
-    int[][] ITEM_PROGRESS_COORDINATES_X = new int[][] {
-        { 237, 471, 721, 960 },
-        { 237, 471, 721, 960 },
-        { 237, 471, 721, 960 },
-        { 237, 471, 721, 960 },
-        { 237, 471, 721, 960 }
+    int[][] ITEM_PROGRESS_COORDINATES_X = new int[][] {                             // X coordinates for the progress bar of each item in a group
+        { 255, 492, 731, 973 },
+        { 255, 492, 731, 973 },
+        { 255, 492, 731, 973 },
+        { 255, 492, 731, 973 },
+        { 255, 492, 731, 973 }
     };
 
-    int[][] ITEM_PROGRESS_COORDINATES_Y = new int[][] {
+    int[][] ITEM_PROGRESS_COORDINATES_Y = new int[][] {                             // Y coordinates for the progress bar of each item in a group
         { 1344, 1344, 1344, 1344 },
         { 1647, 1647, 1647, 1647 },
-        { 1196, 1196, 1196, 1196 },
+        { 1189, 1189, 1189, 1189 },
         { 1501, 1501, 1501, 1501 },
         { 1794, 1794, 1794, 1794 }
     };

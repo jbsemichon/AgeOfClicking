@@ -30,11 +30,13 @@ import java.util.Date;
 
 public class ClickerMediaProjection extends Service implements Constants, Coordinates {
 
+    public static final ScreenImage lastImage = new ScreenImage();
+
     private static final String TAG = "MEDIA_PROJECTION";
 
     private static final int NOTIFICATION_ID = 123;
 
-    public static final ScreenImage lastImage = new ScreenImage();
+    private static long imageLastReadAt = new Date().getTime();
 
     private MediaProjection mediaProjection;
     private MediaProjectionManager mediaProjectionManager;
@@ -43,8 +45,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
     private VirtualDisplay virtualDisplay;
 
     private MediaProjection.Callback mediaProjectionCallback;
-
-    private long imageLastReadAt = new Date().getTime();
 
     @Override
     public void onCreate() {
@@ -119,7 +119,7 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         return START_STICKY;
     }
 
-    private void onImageAvailable(ImageReader reader) {
+    private synchronized void onImageAvailable(ImageReader reader) {
         Image image = reader.acquireLatestImage();
         long currentTime = new Date().getTime();
         if (image == null) {
@@ -166,6 +166,21 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 //        }
 
 //        fullBmp.recycle();
+    }
+
+    /**
+     * Resets the last time an image was read to force the image to be
+     * refreshed next time it is available.
+     *
+     * @return The current time in milliseconds. Can be used to check
+     * a newer image has been read.
+     */
+    public static synchronized long forceImageRefresh() {
+        return ClickerMediaProjection.imageLastReadAt = new Date().getTime();
+    }
+
+    public static synchronized long getImageLastReadAt() {
+        return ClickerMediaProjection.imageLastReadAt;
     }
 
     private void stopProjection() {

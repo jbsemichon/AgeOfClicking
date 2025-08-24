@@ -302,37 +302,69 @@ public class ClickerService extends AccessibilityService implements Constants {
         }, 1);
     }
 
+    /**
+     * Upgrades all of a hero's items.
+     * First checks which groups of items are upgradeable
+     * before checking which items are upgradeable within each group
+     * and upgrading them in turn.
+     */
     public void upgradeAllItems() {
         String pixel;
-        pause(Constants.ITEM_UPGRADE_PAUSE + Constants.IMAGE_CHECK_INTERVAL);
+        final boolean[] canUpgrade = new boolean[Coordinates.ITEM_LOCATIONS.length];
+        waitForNewImage();
+
+        // Find all items that can be upgraded to avoid pauses later
         for (int i = 0; i < Coordinates.ITEM_LOCATIONS.length; i++) {
             pixel = ClickerMediaProjection.lastImage.readPixel(Coordinates.ITEM_LOCATIONS_UPGRADABLE[i][0], Coordinates.ITEM_LOCATIONS_UPGRADABLE[i][1]);
-            if (!pixel.equals(ITEM_UPGRADABLE_COLOUR)) {
+            canUpgrade[i] = pixel.equals(ITEM_UPGRADABLE_COLOUR);
+        }
+
+        // Upgrade all upgradable categories
+        for (int i = 0; i < Coordinates.ITEM_LOCATIONS.length; i++) {
+            if (!canUpgrade[i]) {
                 continue;
             }
+
+            // See all items which can be upgraded
             tapWithPause(Coordinates.ITEM_LOCATIONS[i][0], Coordinates.ITEM_LOCATIONS[i][1], Constants.ITEM_UPGRADE_PAUSE);
-            pause(Constants.IMAGE_CHECK_INTERVAL);
-            for (int j = 0; j < Coordinates.ITEM_COORDINATES_X.length; j++) {
+            waitForNewImage();
+            boolean[][] upgradeableItems = new boolean[Coordinates.ITEM_PROGRESS_COORDINATES_X.length][Coordinates.ITEM_PROGRESS_COORDINATES_X[0].length];
+            for (int j = 0; j < Coordinates.ITEM_PROGRESS_COORDINATES_X.length; j++) {
                 if (j == 2) {
-                    swipeWithPause(Coordinates.ITEM_SWIPE_START_X, Coordinates.ITEM_SWIPE_START_Y, Coordinates.ITEM_SWIPE_END_X, Coordinates.ITEM_SWIPE_END_Y);
-                    pause(Constants.IMAGE_CHECK_INTERVAL);
+                    swipeWithPause(Coordinates.ITEM_SWIPE_START_X, Coordinates.ITEM_SWIPE_START_Y, Coordinates.ITEM_SWIPE_END_X, Coordinates.ITEM_SWIPE_END_Y, Constants.ITEM_UPGRADE_PAUSE);
+                    waitForNewImage();
                 }
-                for (int k = 0; k < Coordinates.ITEM_COORDINATES_X[j].length; k++) {
+                for (int k = 0; k < Coordinates.ITEM_PROGRESS_COORDINATES_X[j].length; k++) {
                     if (!isRunning) {
                         return;
                     }
                     pixel = ClickerMediaProjection.lastImage.readPixel(Coordinates.ITEM_PROGRESS_COORDINATES_X[j][k], Coordinates.ITEM_PROGRESS_COORDINATES_Y[j][k]);
-                    if (pixel.equals(ITEM_EQUIPPED_UPGRADABLE_COLOUR) || pixel.equals(ITEM_NON_EQUIPPED_UPGRADABLE_COLOUR)) {
+                    upgradeableItems[j][k] = pixel.equals(ITEM_EQUIPPED_UPGRADABLE_COLOUR) || pixel.equals(ITEM_NON_EQUIPPED_UPGRADABLE_COLOUR);
+                }
+            }
+
+            // Close and reopen group
+            tapWithPause(Coordinates.ITEM_CLOSE_ALL_BUTTON_X, Coordinates.ITEM_CLOSE_ALL_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
+            tapWithPause(Coordinates.ITEM_LOCATIONS[i][0], Coordinates.ITEM_LOCATIONS[i][1], Constants.ITEM_UPGRADE_PAUSE);
+
+            // Upgrade all items in the group
+            for (int j = 0; j < Coordinates.ITEM_PROGRESS_COORDINATES_X.length; j++) {
+                if (j == 2) {
+                    swipeWithPause(Coordinates.ITEM_SWIPE_START_X, Coordinates.ITEM_SWIPE_START_Y, Coordinates.ITEM_SWIPE_END_X, Coordinates.ITEM_SWIPE_END_Y, Constants.ITEM_UPGRADE_PAUSE);
+                    waitForNewImage();
+                }
+                for (int k = 0; k < Coordinates.ITEM_PROGRESS_COORDINATES_X[j].length; k++) {
+                    if (!isRunning) {
+                        return;
+                    }
+                    if (upgradeableItems[j][k]) {
                         tapWithPause(Coordinates.ITEM_COORDINATES_X[j][k], Coordinates.ITEM_COORDINATES_Y[j][k], Constants.ITEM_UPGRADE_PAUSE);
                         tapWithPause(Coordinates.ITEM_UPGRADE_BUTTON_X, Coordinates.ITEM_UPGRADE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
                         tapWithPause(Coordinates.ITEM_CLOSE_BUTTON_X, Coordinates.ITEM_CLOSE_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
-                        pause(Constants.IMAGE_CHECK_INTERVAL);
-                        k = 0;                  // In case item needs to be upgraded multiple times
                     }
                 }
             }
             tapWithPause(Coordinates.ITEM_CLOSE_ALL_BUTTON_X, Coordinates.ITEM_CLOSE_ALL_BUTTON_Y, Constants.ITEM_UPGRADE_PAUSE);
-            pause(Constants.IMAGE_CHECK_INTERVAL);
         }
         isRunning = false;
         Log.i(TAG, "All items upgraded");
@@ -391,9 +423,9 @@ public class ClickerService extends AccessibilityService implements Constants {
         pause(pauseDuration);
     }
 
-    private void swipeWithPause(int startX, int startY, int endX, int endY) {
+    private void swipeWithPause(int startX, int startY, int endX, int endY, long pauseDuration) {
         swipe(startX, startY, endX, endY);
-        pause(Constants.ITEM_UPGRADE_PAUSE);
+        pause(pauseDuration);
     }
 
     /**
@@ -404,5 +436,16 @@ public class ClickerService extends AccessibilityService implements Constants {
     private void pause(long duration) {
         long currentTime = new Date().getTime();
         while ((new Date().getTime() - currentTime) < duration);
+    }
+
+    /**
+     * Forces a new image to be read and blocks until
+     * a new one has been read.
+     */
+    private void waitForNewImage() {
+        final long newTime = ClickerMediaProjection.forceImageRefresh();
+        while (ClickerMediaProjection.getImageLastReadAt() == newTime) {
+            pause(Constants.NEW_IMAGE_WAIT_DURATION);
+        }
     }
 }
