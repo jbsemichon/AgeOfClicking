@@ -79,6 +79,9 @@ public class ClickerService extends AccessibilityService implements Constants {
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
         repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
 
+        Button heroStrategyButton = overlay.findViewById(R.id.startHeroStrategy);
+        heroStrategyButton.setOnClickListener(this::startHeroStrategy);
+
         Button stopClickerButton = overlay.findViewById(R.id.stopClicker);
         stopClickerButton.setOnClickListener(this::stopClicker);
     }
@@ -147,9 +150,21 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @param view Not used but required by the onClick listener.
      */
     public void startRepeatClicker(View view) {
-        Log.i(TAG, "Strategy running");
+        Log.i(TAG, "Starting repeat strategy");
         isRunning = true;
         autoDetectEndStrategy();
+    }
+
+    /**
+     * Called when the clicker's start hero button is clicked.
+     * Launches the hero only strategy.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
+    public void startHeroStrategy(View view) {
+        Log.i(TAG, "Starting hero strategy");
+        isRunning = true;
+        onlyUseHeroStrategy();
     }
 
     /**
@@ -202,6 +217,21 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::clickToPreviousBattle,
             this::autoDetectFinalWaveStrategy
         }, 5);
+    }
+
+    /**
+     * Waits for around half of the game duration before
+     * spawning the hero and waiting for the game to end.
+     */
+    private void onlyUseHeroStrategy() {
+        beginGame();
+        scheduleSteps(new CallableFunction[] {
+            this::spawnHero,
+            this::detectGameEnd,
+            this::endGame,
+            this::clickToPreviousBattle,
+            this::onlyUseHeroStrategy
+        }, Constants.GAME_DURATION / 2);
     }
 
     /**
