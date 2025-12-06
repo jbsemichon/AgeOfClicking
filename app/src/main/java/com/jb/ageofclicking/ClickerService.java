@@ -193,8 +193,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         scheduleSteps(new CallableFunction[] {
             this::clickThirdSkill,
             this::spawnHero,
-            this::detectGameEnd,
-            this::endGame,
+            this::detectGameEndFullScreen,
             this::clickToPreviousBattle,
             this::autoDetectEndStrategy
         }, Constants.GAME_DURATION);
@@ -212,7 +211,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::detectFinalWave,
             this::clickThirdSkill,
             this::spawnHero,
-            this::detectGameEnd,
+            this::detectGameEndPixel,
             this::endGame,
             this::clickToPreviousBattle,
             this::autoDetectFinalWaveStrategy
@@ -227,7 +226,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         beginGame();
         scheduleSteps(new CallableFunction[] {
             this::spawnHero,
-            this::detectGameEnd,
+            this::detectGameEndPixel,
             this::endGame,
             this::clickToPreviousBattle,
             this::onlyUseHeroStrategy
@@ -276,8 +275,25 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Uses the media projection to detect when the game has ended.
      * Will only return when it detects the game has ended.
      */
-    private void detectGameEnd() {
+    private void detectGameEndPixel() {
         while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
+    }
+
+    /**
+     * Uses the media projection to find the location of the close button
+     * when the game has ended.
+     * Will not return until it has found a pixel matching the close
+     * button colour and clicked on it.
+     */
+    private void detectGameEndFullScreen() {
+        waitForNewImage();
+        int[] pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(CLOSE_BUTTON_COLOUR);
+        while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
+            waitForNewImage();
+            pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(CLOSE_BUTTON_COLOUR);
+        }
+        Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
+        tap(pixelLocation[0], pixelLocation[1]);
     }
 
     /**

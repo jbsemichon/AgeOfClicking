@@ -26,6 +26,27 @@ public class ScreenImage implements Constants {
     }
 
     /**
+     * Finds the location of the first occurrence of a pixel
+     * with the given colour in the full screen image.
+     *
+     * @param colour Colour to find
+     * @return The [x, y] coordinates of the pixel with a
+     * matching colour. [-1, -1] is returned if no matching
+     * pixel was found.
+     */
+    public synchronized int[] getFirstPixelLocation(String colour) {
+        // Values have been determined by trial and error
+        for (int x = 400; x < 600; x++) {
+            for (int y = 1600; y < 1900; y++) {
+                if (readPixel(x, y).equals(colour)) {
+                    return new int[] { x, y };
+                }
+            }
+        }
+        return new int[] { -1, -1 };
+    }
+
+    /**
      * Saves the given pixel to the shared storage under the given key.
      *
      * @param context Application context to fetch shared storage
