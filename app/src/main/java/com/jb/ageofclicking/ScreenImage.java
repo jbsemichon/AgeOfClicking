@@ -7,6 +7,8 @@ import android.graphics.Bitmap;
 /**
  * Utility class to handle common operations on Bitmap images
  * of the screen.
+ * Thread safe so that an image will not be updated during
+ * the reading of the previus image.
  */
 public class ScreenImage implements Constants {
 
@@ -23,6 +25,23 @@ public class ScreenImage implements Constants {
 
     public synchronized String readPixel(int x, int y) {
         return String.format("#%06X", (0xFFFFFF & image.getPixel(x, y)));
+    }
+
+    /**
+     * Reads a column of pixels from the screen image start at the given x and y coordinates
+     * and goes down the number of pixels. Returns the value of all the pixels.
+     *
+     * @param startX Of column to read pixel values
+     * @param startY Of column to read pixel values
+     * @param pixelCount Number of pixels to read
+     * @return Array of all the pixel values.
+     */
+    public synchronized final String[] readPixelColumn(int startX, int startY, int pixelCount) {
+        final String[] pixels = new String[pixelCount];
+        for (int i = 0; i < pixelCount; i++) {
+            pixels[i] = this.readPixel(startX, startY + i);
+        }
+        return pixels;
     }
 
     public synchronized void readAndSavePixel(Context context, String key, int x, int y) {

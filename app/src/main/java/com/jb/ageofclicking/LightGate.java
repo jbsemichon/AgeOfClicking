@@ -2,6 +2,7 @@ package com.jb.ageofclicking;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.Bitmap;
 import android.util.Log;
 
 import java.util.ArrayList;
@@ -18,16 +19,22 @@ public class LightGate implements Constants {
 
     public static final String PIXEL_COLUMN_PREFIX = "WAVE_GATE_COLUMN_";
 
-    private final List<String> initialPixelValues;
-    private final SharedPreferences sharedPrefs;
+    private final String[] initialPixelValues;
 
-    public LightGate(Context context) {
-        sharedPrefs = context.getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
-        ArrayList<String> modifiablePixels = new ArrayList<>(LightGate.COLUMN_SIZE);
-        for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
-            modifiablePixels.add(i, sharedPrefs.getString(PIXEL_COLUMN_PREFIX + i, "#000000"));
-        }
-        initialPixelValues = Collections.unmodifiableList(modifiablePixels);
+    private final int topLeftX;
+    private final int topLeftY;
+
+    /**
+     * The LightGate defines a column of pixels which are to be monitored.
+     * The base values of the pixels are
+     *
+     * @param x Coordinate of the top left corner of the light gate
+     * @param y Coordinate of the top left of the light gate
+     */
+    public LightGate(int x, int y) {
+        this.topLeftX = x;
+        this.topLeftY = y;
+        this.initialPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, LightGate.COLUMN_SIZE);
     }
 
     /**
@@ -38,8 +45,9 @@ public class LightGate implements Constants {
      * @return True if the light gate has been broken. False otherwise.
      */
     public boolean isGateBroken() {
+        final String[] currentPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, LightGate.COLUMN_SIZE);
         for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
-            if (!sharedPrefs.getString(PIXEL_COLUMN_PREFIX + i, "#000000").equals(initialPixelValues.get(i))) {
+            if (!this.initialPixelValues[i].equals(currentPixelValues[i])) {
                 return true;
             }
         }

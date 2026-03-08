@@ -183,7 +183,7 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     /**
      * Waits for the basic game duration before using the third skill
-     * and launching the hero. Will auto detect when the game has ended
+     * and launching the hero. Will auto-detect when the game has ended
      * before closing it and returning to the previous battle.
      * Relies on push skill being in third slot and no additional
      * screen being displayed after game has ended.
@@ -200,7 +200,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     /**
-     * Auto detects when the final wave is being launched before
+     * Auto-detects when the final wave is being launched before
      * using the third skill and spawning the hero.
      * Relies on push skill being in third slot and no additional
      * screen being displayed after game has ended.
@@ -231,6 +231,36 @@ public class ClickerService extends AccessibilityService implements Constants {
             this::clickToPreviousBattle,
             this::onlyUseHeroStrategy
         }, Constants.GAME_DURATION / 2);
+    }
+
+    /**
+     * Navigates to the Legends dungeon and continuously enters it,
+     * waits for the wave to reach a certain point before using the third
+     * skill to clear all enemies. Then leaves the game and repeats.
+     * Assumes the third skill can kill enemies on its own. Best to put
+     * push skill there.
+     * Used to farm skulls when the push skill can kill all but one enemy
+     * types so many enemies can be killed quickly without completing the
+     * dungeon.
+     */
+    private void farmLegendsDungeonStrategy() {
+        clickToDungeonsMenu();
+        clickOnLegendsDungeon();
+        farmLegendsDungeonStrategyStepsLoop();
+    }
+
+    /**
+     * Since the hero farming strategy has some initialisation steps,
+     * it can't be executed in a loop. Therefore, group the repeatable steps here.
+     */
+    private void farmLegendsDungeonStrategyStepsLoop() {
+        scheduleSteps(new CallableFunction[] {
+            this::startDungeon,
+            this::detectWaveCrest,
+            this::clickThirdSkill,
+            this::leaveBattle,
+            this::farmLegendsDungeonStrategyStepsLoop
+        }, 1);
     }
 
     /**
@@ -318,8 +348,8 @@ public class ClickerService extends AccessibilityService implements Constants {
      *
      * @param waveCount Number of waves to detect.
      */
-    private void detectWave(int waveCount) {
-        final LightGate waveGate = new LightGate(getApplicationContext());
+    private void detectPassingWave(int waveCount) {
+        final LightGate waveGate = new LightGate(Coordinates.WAVE_GATE_TOP_PIXEL_X, Coordinates.WAVE_GATE_TOP_PIXEL_Y);
         for (int i = 0; i < waveCount; i++) {
             while(!waveGate.isGateBroken());
             while(waveGate.isGateBroken());
@@ -328,8 +358,17 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     /**
+     * Uses the media projection to detect the front of a wave at the light gate's position.
+     * Only returns when the light gate has been broken.
+     */
+    private void detectWaveCrest() {
+        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y);
+        while(!waveGate.isGateBroken());
+    }
+
+    /**
      * Reads the pixel stored in the shared storage under the given key.
-     * Returns #000000 if the key is invalid or it has no value.
+     * Returns #000000 if the key is invalid or has no value.
      *
      * @param key Key associated with the pixel value to read.
      * @return String representing the given pixel's colour if the key is valid.
@@ -443,6 +482,27 @@ public class ClickerService extends AccessibilityService implements Constants {
     private void clickToHeroMenu() {
         tapWithPause(Coordinates.UPGRADES_MENU_X, Coordinates.UPGRADES_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
         tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
+    }
+
+    private void clickToDungeonsMenu() {
+        tap(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y);
+    }
+
+    private void clickOnLegendsDungeon() {
+        tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
+    }
+
+    private void startDungeon() {
+        tap(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y);
+    }
+
+    /**
+     * Clicks the close button in the top left corner (pause icon) and then clicks the
+     * end game button in the subsequent pop-up.
+     */
+    private void leaveBattle() {
+        tap(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y);
+        this.endGame();
     }
 
     private void tap(float x, float y) {

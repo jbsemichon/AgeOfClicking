@@ -11,15 +11,28 @@ public interface Coordinates {
     int START_GAME_BUTTON_X = 529;
     int START_GAME_BUTTON_Y = 1680;             // Top is ~1593
 
+    int START_DUNGEON_BUTTON_X = 0;
+    int START_DUNGEON_BUTTON_Y = 0;
+
     int UPGRADES_MENU_X = 793;
     int UPGRADES_MENU_Y = 2250;
 
     int HERO_MENU_X = 915;
     int HERO_MENU_Y = 1998;
 
+    int DUNGEONS_MENU_X = 0;
+    int DUNGEONS_MENU_Y = 0;
+
+    int LEGENDS_DUNGEON_X = 0;
+    int LEGENDS_DUNGEON_Y = 0;
+
     // Clicks on end button both when there are and when there aren't skulls
     int END_GAME_BUTTON_X = 570;
     int END_GAME_BUTTON_Y = 1638;
+
+    // Clicks on the pause button in the top right corner
+    int LEAVE_GAME_BUTTON_X = 0;
+    int LEAVE_GAME_BUTTON_Y = 0;
 
     int SKILL_1_X = 570;
     int SKILL_1_Y = 1815;
@@ -44,6 +57,9 @@ public interface Coordinates {
 
     int WAVE_GATE_TOP_PIXEL_X = 969;
     int WAVE_GATE_TOP_PIXEL_Y = 1038;
+
+    int LEGENDS_GATE_TOP_PIXEL_X = 0;
+    int LEGENDS_GATE_TOP_PIXEL_Y = 0;
 
     int ITEM_UPGRADE_BUTTON_X = 915;
     int ITEM_UPGRADE_BUTTON_Y = 1593;
