@@ -48,19 +48,31 @@ public class ScreenImage implements Constants {
         savePixelToStorage(context, key, readPixel(x, y));
     }
 
+    public synchronized int[] searchForCloseCrossButton() {
+        // Values have been determined by trial and error
+        return searchForPixelWithinRange(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
+    }
+
+    public synchronized int[] searchForLeaveYesPopupButton() {
+        // Values have been determined by trial and error
+        return searchForPixelWithinRange(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
+    }
+
     /**
-     * Finds the location of the first occurrence of a pixel
-     * with the given colour in the full screen image.
+     * Finds the location of the first occurrence of a pixel with the given colour in
+     * the given range of pixels.
      *
      * @param colour Colour to find
-     * @return The [x, y] coordinates of the pixel with a
-     * matching colour. [-1, -1] is returned if no matching
-     * pixel was found.
+     * @param startX X corner of the top left corner of the box to search for pixel in
+     * @param startY Y corner of the top left corner of the box to search for pixel in
+     * @param rangeX Width of the bounding box to search for the pixel in
+     * @param rangeY Height of the bounding box to search for the pixel in
+     * @return The [x, y] coordinates of the pixel with a matching colour.
+     * [-1, -1] is returned if no matching pixel was found.
      */
-    public synchronized int[] getFirstPixelLocation(String colour) {
-        // Values have been determined by trial and error
-        for (int x = 400; x < 600; x++) {
-            for (int y = 1600; y < 1900; y++) {
+    public synchronized int[] searchForPixelWithinRange(String colour, int startX, int rangeX, int startY, int rangeY) {
+        for (int x = startX; x < startX + rangeX; x++) {
+            for (int y = startY; y < startY + rangeY; y++) {
                 if (readPixel(x, y).equals(colour)) {
                     return new int[] { x, y };
                 }

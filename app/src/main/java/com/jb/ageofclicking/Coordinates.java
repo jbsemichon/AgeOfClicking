@@ -58,7 +58,7 @@ public interface Coordinates {
     int WAVE_GATE_TOP_PIXEL_X = 969;
     int WAVE_GATE_TOP_PIXEL_Y = 1038;
 
-    int LEGENDS_GATE_TOP_PIXEL_X = 720;
+    int LEGENDS_GATE_TOP_PIXEL_X = 770;
     int LEGENDS_GATE_TOP_PIXEL_Y = 1100;
 
     int ITEM_UPGRADE_BUTTON_X = 915;

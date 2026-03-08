@@ -7,7 +7,7 @@ public interface Constants {
     long DELAY_BETWEEN_STEPS = 500L;                            // Delay in milliseconds between each step of a strategy
     long ITEM_UPGRADE_PAUSE = 500L;                             // Delay between taps when upgrading items
     long NEW_IMAGE_WAIT_DURATION = 200L;                        // Time to wait in between checks for new images
-    long DUNGEON_START_DELAY = 2000L;                           // Delay after a dungeon's start button is pressed
+    long DUNGEON_START_DELAY = 1500L;                           // Delay after a dungeon's start button is pressed
 
     int GAME_DURATION = 85;
     int CLICKER_OVERLAY_HEIGHT_PX = 300;

@@ -156,8 +156,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_END_GAME, END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
         ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
 //        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
-
-
     }
 
     /**

@@ -326,27 +326,32 @@ public class ClickerService extends AccessibilityService implements Constants {
      * button colour and clicked on it.
      */
     private void detectGameEndFullScreen() {
-        int[] pixelLocation = findFirstPixelOfColour(CLOSE_BUTTON_COLOUR);
+        int[] pixelLocation = findFirstPixelOfColourWithinArea(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
         Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
         tap(pixelLocation[0], pixelLocation[1]);
     }
 
     /**
-     * Uses the media projection to find the location of the first pixel to match the given colour.
+     * Uses the media projection to find the location of the first pixel to match the given colour
+     * within a bounding box.
      * Will not return until it has found a pixel matching the given.
      *
      * @param colourToFind Colour to search for in the current screen
+     * @param startX X corner of the top left corner of the box to search for pixel in
+     * @param startY Y corner of the top left corner of the box to search for pixel in
+     * @param rangeX Width of the bounding box to search for the pixel in
+     * @param rangeY Height of the bounding box to search for the pixel in
      * @return The location of the first pixel of the given colour.
      */
-    private int[] findFirstPixelOfColour(final String colourToFind) {
+    private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) {
         Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
         waitForNewImage();
-        int[] pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(colourToFind);
+        int[] pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
-            Log.d(TAG, "About to try with a new image");
             waitForNewImage();
-            pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(CLOSE_BUTTON_COLOUR);
+            pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         }
+        Log.d(TAG, "Found pixel at: (" + pixelLocation[0] + ", " + pixelLocation[1] + ")");
         return pixelLocation;
     }
 
@@ -515,7 +520,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     private void clickOnLegendsDungeon() {
-        tapWithPause(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y, Constants.DELAY_BETWEEN_STEPS);
+        tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
     }
 
     private void startDungeon() {
@@ -528,10 +533,8 @@ public class ClickerService extends AccessibilityService implements Constants {
      * have been gained.
      */
     private void leaveBattle() {
-        Log.d(TAG, "Clicking on close menu");
-        tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, Constants.DELAY_BETWEEN_STEPS);
-        final int[] confirmationLocation = findFirstPixelOfColour(BLUE_BUTTON_COLOUR);
-        Log.d(TAG, "Found close button at: (" + confirmationLocation[0] + ", " + confirmationLocation[1] + ")");
+        tap(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y);
+        final int[] confirmationLocation = findFirstPixelOfColourWithinArea(BLUE_BUTTON_COLOUR, 410, 50, 1290, 50);
         tapWithPause(confirmationLocation[0], confirmationLocation[1], Constants.DUNGEON_START_DELAY);
     }
 
@@ -555,6 +558,13 @@ public class ClickerService extends AccessibilityService implements Constants {
         Log.i(TAG, "Swipe gesture succeeded: " + result);
     }
 
+    /**
+     * Taps the given location then waits the given duration.
+     *
+     * @param x Coordinate to click
+     * @param y Coordinate to click
+     * @param pauseDuration To wait after the tap has executed.
+     */
     private void tapWithPause(int x, int y, long pauseDuration) {
         tap(x, y);
         pause(pauseDuration);
