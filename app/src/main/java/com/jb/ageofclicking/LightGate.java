@@ -18,7 +18,7 @@ public class LightGate implements Constants {
 
     public static final String PIXEL_COLUMN_PREFIX = "WAVE_GATE_COLUMN_";
 
-    private final List<String> pixels;
+    private final List<String> initialPixelValues;
     private final SharedPreferences sharedPrefs;
 
     public LightGate(Context context) {
@@ -27,7 +27,7 @@ public class LightGate implements Constants {
         for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
             modifiablePixels.add(i, sharedPrefs.getString(PIXEL_COLUMN_PREFIX + i, "#000000"));
         }
-        pixels = Collections.unmodifiableList(modifiablePixels);
+        initialPixelValues = Collections.unmodifiableList(modifiablePixels);
     }
 
     /**
@@ -39,7 +39,7 @@ public class LightGate implements Constants {
      */
     public boolean isGateBroken() {
         for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
-            if (!sharedPrefs.getString(PIXEL_COLUMN_PREFIX + i, "#000000").equals(pixels.get(i))) {
+            if (!sharedPrefs.getString(PIXEL_COLUMN_PREFIX + i, "#000000").equals(initialPixelValues.get(i))) {
                 return true;
             }
         }

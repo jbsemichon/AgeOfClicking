@@ -16,8 +16,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.jb.ageofclicking.Constants;
-
 public class MainActivity extends AppCompatActivity {
     
     private static final String TAG = "MAIN_ACTIVITY";
@@ -83,8 +81,12 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    public void test(View view) {
-        // Launches the dialog for screen recording
+    /**
+     * Launches the pop up to ask the user if they want to start screen recording.
+     *
+     * @param view
+     */
+    public void launchScreenRecorderPopup(View view) {
         MediaProjectionManager mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         Intent intent = mediaProjectionManager.createScreenCaptureIntent();
         startActivityForResult(intent, Constants.SCREEN_CAPTURE_REQUEST);

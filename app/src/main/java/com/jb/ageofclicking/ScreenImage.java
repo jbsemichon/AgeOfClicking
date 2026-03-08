@@ -4,6 +4,10 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 
+/**
+ * Utility class to handle common operations on Bitmap images
+ * of the screen.
+ */
 public class ScreenImage implements Constants {
 
     private Bitmap image;

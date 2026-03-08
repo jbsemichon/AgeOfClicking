@@ -28,6 +28,10 @@ import androidx.core.app.NotificationCompat;
 import java.nio.ByteBuffer;
 import java.util.Date;
 
+/**
+ * Handles all the operations related to recording, capturing and storing the
+ * screen.
+ */
 public class ClickerMediaProjection extends Service implements Constants, Coordinates {
 
     public static final ScreenImage lastImage = new ScreenImage();
@@ -153,19 +157,10 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
 //        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
 
-//        long pixel = fullBmp.getPixel(END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
-//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME, String.format("#%06X", (0xFFFFFF & pixel)));
-//        pixel = fullBmp.getPixel(WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
-//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, String.format("#%06X", (0xFFFFFF & pixel)));
-//        pixel = fullBmp.getPixel(ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
-//        savePixelToStorage(SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, String.format("#%06X", (0xFFFFFF & pixel)));
-
 //        for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
 //            pixel = fullBmp.getPixel(WAVE_GATE_TOP_PIXEL_X, WAVE_GATE_TOP_PIXEL_Y + i);
 //            savePixelToStorage(LightGate.PIXEL_COLUMN_PREFIX + i, String.format("#%06X", (0xFFFFFF & pixel)));
 //        }
-
-//        fullBmp.recycle();
     }
 
     /**

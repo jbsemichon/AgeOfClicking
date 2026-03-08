@@ -90,7 +90,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     public int onStartCommand(Intent i, int flags, int id) {
         windowManager.addView(overlay, params);
         if (OREO_OR_AFTER) {
-            // Since we support Oreo+, we have to call startForeground() otherwise app crashes
+            // Since we support Oreo+, we have to call startForeground() to promote service to the foreground
             NotificationChannel channel = new NotificationChannel(CLICKER_CHANNEL_ID, "Clicker Channel", NotificationManager.IMPORTANCE_DEFAULT);
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);
