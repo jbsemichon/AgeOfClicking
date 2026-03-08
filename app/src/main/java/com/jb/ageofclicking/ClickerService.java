@@ -35,7 +35,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     // Pick the right window-type
     private static final int SERVICE_TYPE = OREO_OR_AFTER ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
     private static final WindowManager.LayoutParams params = new WindowManager.LayoutParams(
-        WindowManager.LayoutParams.MATCH_PARENT,
+        WindowManager.LayoutParams.WRAP_CONTENT,
         Constants.CLICKER_OVERLAY_HEIGHT_PX,
         SERVICE_TYPE,
         // Ensure touches outside still go to underlying app
@@ -73,14 +73,14 @@ public class ClickerService extends AccessibilityService implements Constants {
         params.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
-        Button startClickerButton = overlay.findViewById(R.id.upgradeItems);
-        startClickerButton.setOnClickListener(this::startUpgradingItems);
-
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
         repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
 
         Button heroStrategyButton = overlay.findViewById(R.id.startHeroStrategy);
         heroStrategyButton.setOnClickListener(this::startHeroStrategy);
+
+        Button startClickerButton = overlay.findViewById(R.id.startDungeonStrategy);
+        startClickerButton.setOnClickListener(this::startDungeonStrategy);
 
         Button stopClickerButton = overlay.findViewById(R.id.stopClicker);
         stopClickerButton.setOnClickListener(this::stopClicker);
@@ -165,6 +165,18 @@ public class ClickerService extends AccessibilityService implements Constants {
         Log.i(TAG, "Starting hero strategy");
         isRunning = true;
         onlyUseHeroStrategy();
+    }
+
+    /**
+     * Called when the clicker's start dungeon button is clicked.
+     * Launches the farming legends dungeon strategy.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
+    public void startDungeonStrategy(View view) {
+        Log.i(TAG, "Starting dungeon strategy");
+        isRunning = true;
+        farmLegendsDungeonStrategy();
     }
 
     /**
@@ -310,20 +322,32 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     /**
-     * Uses the media projection to find the location of the close button
-     * when the game has ended.
      * Will not return until it has found a pixel matching the close
      * button colour and clicked on it.
      */
     private void detectGameEndFullScreen() {
+        int[] pixelLocation = findFirstPixelOfColour(CLOSE_BUTTON_COLOUR);
+        Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
+        tap(pixelLocation[0], pixelLocation[1]);
+    }
+
+    /**
+     * Uses the media projection to find the location of the first pixel to match the given colour.
+     * Will not return until it has found a pixel matching the given.
+     *
+     * @param colourToFind Colour to search for in the current screen
+     * @return The location of the first pixel of the given colour.
+     */
+    private int[] findFirstPixelOfColour(final String colourToFind) {
+        Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
         waitForNewImage();
-        int[] pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(CLOSE_BUTTON_COLOUR);
+        int[] pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(colourToFind);
         while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
+            Log.d(TAG, "About to try with a new image");
             waitForNewImage();
             pixelLocation = ClickerMediaProjection.lastImage.getFirstPixelLocation(CLOSE_BUTTON_COLOUR);
         }
-        Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
-        tap(pixelLocation[0], pixelLocation[1]);
+        return pixelLocation;
     }
 
     /**
@@ -349,7 +373,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @param waveCount Number of waves to detect.
      */
     private void detectPassingWave(int waveCount) {
-        final LightGate waveGate = new LightGate(Coordinates.WAVE_GATE_TOP_PIXEL_X, Coordinates.WAVE_GATE_TOP_PIXEL_Y);
+        final LightGate waveGate = new LightGate(Coordinates.WAVE_GATE_TOP_PIXEL_X, Coordinates.WAVE_GATE_TOP_PIXEL_Y, 300);
         for (int i = 0; i < waveCount; i++) {
             while(!waveGate.isGateBroken());
             while(waveGate.isGateBroken());
@@ -362,8 +386,10 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Only returns when the light gate has been broken.
      */
     private void detectWaveCrest() {
-        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y);
+        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
+        Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
         while(!waveGate.isGateBroken());
+        Log.d(TAG, "Light gate broken");
     }
 
     /**
@@ -485,24 +511,28 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     private void clickToDungeonsMenu() {
-        tap(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y);
+        tapWithPause(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y, Constants.DELAY_BETWEEN_STEPS);
     }
 
     private void clickOnLegendsDungeon() {
-        tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
+        tapWithPause(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y, Constants.DELAY_BETWEEN_STEPS);
     }
 
     private void startDungeon() {
-        tap(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y);
+        tapWithPause(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y, Constants.DUNGEON_START_DELAY);
     }
 
     /**
      * Clicks the close button in the top left corner (pause icon) and then clicks the
-     * end game button in the subsequent pop-up.
+     * end game button in the subsequent pop-up regardless of how many reward types
+     * have been gained.
      */
     private void leaveBattle() {
-        tap(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y);
-        this.endGame();
+        Log.d(TAG, "Clicking on close menu");
+        tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, Constants.DELAY_BETWEEN_STEPS);
+        final int[] confirmationLocation = findFirstPixelOfColour(BLUE_BUTTON_COLOUR);
+        Log.d(TAG, "Found close button at: (" + confirmationLocation[0] + ", " + confirmationLocation[1] + ")");
+        tapWithPause(confirmationLocation[0], confirmationLocation[1], Constants.DUNGEON_START_DELAY);
     }
 
     private void tap(float x, float y) {
@@ -511,6 +541,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         GestureDescription.Builder tapBuilder = new GestureDescription.Builder();
         tapBuilder.addStroke(new GestureDescription.StrokeDescription(tapPath, TAP_DELAY, TAP_DURATION));
         boolean result = this.dispatchGesture(tapBuilder.build(), null, null);
+        Log.d(TAG, "Tapped on coordinates: (" + x + ", " + y + ")");
         Log.i(TAG, "Tap gesture succeeded: " + result);
     }
 

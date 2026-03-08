@@ -15,14 +15,12 @@ import java.util.List;
 public class LightGate implements Constants {
 
     public static final String TAG = "LIGHT_GATE";
-    public static final int COLUMN_SIZE = 300;                                          // Height of the light gate in pixels
-
-    public static final String PIXEL_COLUMN_PREFIX = "WAVE_GATE_COLUMN_";
 
     private final String[] initialPixelValues;
 
     private final int topLeftX;
     private final int topLeftY;
+    private final int gateHeight;
 
     /**
      * The LightGate defines a column of pixels which are to be monitored.
@@ -30,11 +28,13 @@ public class LightGate implements Constants {
      *
      * @param x Coordinate of the top left corner of the light gate
      * @param y Coordinate of the top left of the light gate
+     * @param gateHeight Height of the light gate in pixels
      */
-    public LightGate(int x, int y) {
+    public LightGate(int x, int y, int gateHeight) {
         this.topLeftX = x;
         this.topLeftY = y;
-        this.initialPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, LightGate.COLUMN_SIZE);
+        this.gateHeight = gateHeight;
+        this.initialPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
     }
 
     /**
@@ -45,9 +45,11 @@ public class LightGate implements Constants {
      * @return True if the light gate has been broken. False otherwise.
      */
     public boolean isGateBroken() {
-        final String[] currentPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, LightGate.COLUMN_SIZE);
-        for (int i = 0; i < LightGate.COLUMN_SIZE; i++) {
+        final String[] currentPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
+        for (int i = 0; i < this.gateHeight; i++) {
             if (!this.initialPixelValues[i].equals(currentPixelValues[i])) {
+                Log.d(TAG, "Light gate was broken at pixel (" + this.topLeftX + ", " + (this.topLeftY + i) + ")");
+                Log.d(TAG, "Original value was: " + this.initialPixelValues[i] + ". Current value is: " + currentPixelValues[i]);
                 return true;
             }
         }

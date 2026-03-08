@@ -6,7 +6,8 @@ public interface Constants {
     long TAP_DURATION = 50L;
     long DELAY_BETWEEN_STEPS = 500L;                            // Delay in milliseconds between each step of a strategy
     long ITEM_UPGRADE_PAUSE = 500L;                             // Delay between taps when upgrading items
-    long NEW_IMAGE_WAIT_DURATION = 200L;                           // Time to wait in between checks for new images
+    long NEW_IMAGE_WAIT_DURATION = 200L;                        // Time to wait in between checks for new images
+    long DUNGEON_START_DELAY = 2000L;                           // Delay after a dungeon's start button is pressed
 
     int GAME_DURATION = 85;
     int CLICKER_OVERLAY_HEIGHT_PX = 300;
@@ -17,7 +18,7 @@ public interface Constants {
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
 
-    String START_BUTTON_COLOUR = "#00A3FF";
+    String BLUE_BUTTON_COLOUR = "#00A3FF";
     String CLOSE_BUTTON_COLOUR = "#F9585F";
     String NORMAL_WAVE_COLOUR = "#42495C";
     String FINAL_WAVE_COLOUR = "#D05353";

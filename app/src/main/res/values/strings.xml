@@ -8,4 +8,6 @@
     <string name="iconPlayEmoji">▶️</string>
     <string name="iconClose">\u274C</string>
     <string name="iconHeroEmoji">⚔</string>
+    <string name="iconDungeonUnicode">\u1F3F0</string>
+    <string name="iconDungeonEmoji">🏰</string>
 </resources>
