@@ -45,6 +45,8 @@ public class ClickerService extends AccessibilityService implements Constants {
     );
 
     private boolean isRunning = false;
+
+    private int strategyCount = 0;
     
     private View overlay;
     private WindowManager windowManager;
@@ -300,6 +302,7 @@ public class ClickerService extends AccessibilityService implements Constants {
                         Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
                     }
                 }
+                updateStrategyCountTextField(++strategyCount);
                 }
             },
             delay * 1000L
@@ -553,7 +556,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     private void leaveBattle() {
         updateStepTextField("Leaving battle");
-        tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, 500L);
+        tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, 400L);
         final int[] confirmationLocation = findFirstPixelOfColourWithinArea(BLUE_BUTTON_COLOUR, 410, 50, 1290, 50);
         tapWithPause(confirmationLocation[0], confirmationLocation[1], Constants.DUNGEON_START_DELAY);
     }
@@ -621,6 +624,14 @@ public class ClickerService extends AccessibilityService implements Constants {
         overlay.post(() -> {
             final TextView stepFieldValue = overlay.findViewById(R.id.stepFieldValue);
             stepFieldValue.setText(stepValue);
+        });
+    }
+
+    private void updateStrategyCountTextField(final int count) {
+        Log.i(TAG, "Strategy execution count: " + count);
+        overlay.post(() -> {
+            final TextView strategyCountValue = overlay.findViewById(R.id.strategyCountValue);
+            strategyCountValue.setText(String.valueOf(count));
         });
     }
 

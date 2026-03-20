@@ -50,8 +50,9 @@
             android:id="@+id/stepFieldCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="64dp"
+            android:layout_marginTop="70dp"
             android:layout_marginStart="16dp"
+            android:textColor="@color/black"
             android:text="Step:">
         </TextView>
 
@@ -59,11 +60,32 @@
             android:id="@+id/stepFieldValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="64dp"
+            android:layout_marginTop="70dp"
             android:layout_marginStart="2dp"
             android:layout_toEndOf="@id/stepFieldCaption"
-            android:text="abc">
+            android:textColor="@color/black"
+            android:text="">
+        </TextView>
 
+        <TextView
+            android:id="@+id/strategyCountCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="70dp"
+            android:layout_marginStart="250dp"
+            android:textColor="@color/black"
+            android:text="Count:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/strategyCountValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="70dp"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/strategyCountCaption"
+            android:textColor="@color/black"
+            android:text="0">
         </TextView>
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

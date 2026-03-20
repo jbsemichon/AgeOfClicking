@@ -4,4 +4,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="green">#77DD77</color>
     <color name="translucent_green">#6677DD77</color>
+    <color name="translucent_white">#33FFFFFF</color>
 </resources>
