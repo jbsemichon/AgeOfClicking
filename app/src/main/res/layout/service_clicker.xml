@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/round_outline"
     android:layout_width="wrap_content"
-    android:layout_height="75dp">
+    android:layout_height="90dp">
 
     <RelativeLayout
         android:layout_width="wrap_content"
@@ -14,7 +14,7 @@
             android:id="@+id/startRepeatStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_centerVertical="true"
+            android:layout_marginTop="8dp"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:text="@string/iconRepeatEmoji" />
 
@@ -22,7 +22,7 @@
             android:id="@+id/startHeroStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_centerVertical="true"
+            android:layout_marginTop="8dp"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startRepeatStrategy"
             android:text="@string/iconHeroEmoji" />
@@ -31,7 +31,7 @@
             android:id="@+id/startDungeonStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_centerVertical="true"
+            android:layout_marginTop="8dp"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startHeroStrategy"
             android:text="@string/iconDungeonEmoji" />
@@ -40,11 +40,30 @@
             android:id="@+id/stopClicker"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_centerVertical="true"
+            android:layout_marginTop="8dp"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_marginEnd="16dp"
             android:layout_toEndOf="@+id/startDungeonStrategy"
             android:text="@string/iconClose" />
 
+        <TextView
+            android:id="@+id/stepFieldCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="64dp"
+            android:layout_marginStart="16dp"
+            android:text="Step:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/stepFieldValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="64dp"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/stepFieldCaption"
+            android:text="abc">
+
+        </TextView>
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

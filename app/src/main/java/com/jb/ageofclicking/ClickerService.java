@@ -19,6 +19,7 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.core.app.NotificationCompat;
 
@@ -306,10 +307,12 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     private void beginGame() {
+        updateStepTextField("Starting game");
         tap(Coordinates.START_GAME_BUTTON_X, Coordinates.START_GAME_BUTTON_Y);
     }
 
     private void endGame() {
+        updateStepTextField("Clicking on end game button");
         tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
     }
 
@@ -318,6 +321,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the game has ended.
      */
     private void detectGameEndPixel() {
+        updateStepTextField("Detecting the end game pixel");
         while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
     }
 
@@ -326,6 +330,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * button colour and clicked on it.
      */
     private void detectGameEndFullScreen() {
+        updateStepTextField("Detecting end game button");
         int[] pixelLocation = findFirstPixelOfColourWithinArea(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
         Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
         tap(pixelLocation[0], pixelLocation[1]);
@@ -345,6 +350,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) {
         Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
+        updateStepTextField("Searching for a pixel");
         waitForNewImage();
         int[] pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
@@ -360,6 +366,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Will only return when it detects the third wave has started.
      */
     private void detectFinalWave() {
+        updateStepTextField("Detecting final wave");
         while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
     }
 
@@ -391,6 +398,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * Only returns when the light gate has been broken.
      */
     private void detectWaveCrest() {
+        updateStepTextField("Detecting wave crest");
         final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
         Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
         while(!waveGate.isGateBroken());
@@ -406,6 +414,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * #000000 otherwise.
      */
     private String readPixelFromSharedStorage(String key) {
+        updateStepTextField("Reading pixel from shared storage");
         SharedPreferences sharedPrefs = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         return sharedPrefs.getString(key, "#000000");
     }
@@ -487,43 +496,53 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     private void clickToPreviousBattle() {
+        updateStepTextField("Going to previous battle");
         tap(Coordinates.PREVIOUS_BATTLE_X, Coordinates.PREVIOUS_BATTLE_Y);
     }
 
     private void clickToNextBattle() {
+        updateStepTextField("Going to next battle");
         tap(Coordinates.NEXT_BATTLE_X, Coordinates.NEXT_BATTLE_Y);
     }
 
     private void clickFirstSkill() {
+        updateStepTextField("Clicking first skill");
         tap(Coordinates.SKILL_1_X, Coordinates.SKILL_1_Y);
     }
 
     private void clickSecondSkill() {
+        updateStepTextField("Clicking second skill");
         tap(Coordinates.SKILL_2_X, Coordinates.SKILL_2_Y);
     }
 
     private void clickThirdSkill() {
+        updateStepTextField("Clicking third skill");
         tap(Coordinates.SKILL_3_X, Coordinates.SKILL_3_Y);
     }
 
     private void spawnHero() {
+        updateStepTextField("Spawning hero");
         tap(Coordinates.SPAWN_HERO_X, Coordinates.SPAWN_HERO_Y);
     }
 
     private void clickToHeroMenu() {
+        updateStepTextField("Navigating to hero menu");
         tapWithPause(Coordinates.UPGRADES_MENU_X, Coordinates.UPGRADES_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
         tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
     }
 
     private void clickToDungeonsMenu() {
+        updateStepTextField("Going to dungeons menu");
         tapWithPause(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y, Constants.DELAY_BETWEEN_STEPS);
     }
 
     private void clickOnLegendsDungeon() {
+        updateStepTextField("Clicking on legends dungeon");
         tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
     }
 
     private void startDungeon() {
+        updateStepTextField("Starting dungeon");
         tapWithPause(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y, Constants.DUNGEON_START_DELAY);
     }
 
@@ -533,7 +552,8 @@ public class ClickerService extends AccessibilityService implements Constants {
      * have been gained.
      */
     private void leaveBattle() {
-        tap(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y);
+        updateStepTextField("Leaving battle");
+        tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, 500L);
         final int[] confirmationLocation = findFirstPixelOfColourWithinArea(BLUE_BUTTON_COLOUR, 410, 50, 1290, 50);
         tapWithPause(confirmationLocation[0], confirmationLocation[1], Constants.DUNGEON_START_DELAY);
     }
@@ -595,4 +615,13 @@ public class ClickerService extends AccessibilityService implements Constants {
             pause(Constants.NEW_IMAGE_WAIT_DURATION);
         }
     }
+
+    private void updateStepTextField(final String stepValue) {
+        Log.i(TAG, "Updating step value: " + stepValue);
+        overlay.post(() -> {
+            final TextView stepFieldValue = overlay.findViewById(R.id.stepFieldValue);
+            stepFieldValue.setText(stepValue);
+        });
+    }
+
 }
