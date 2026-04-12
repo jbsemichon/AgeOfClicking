@@ -125,11 +125,9 @@ public class ClickerService extends AccessibilityService implements Constants {
         // Stop the foreground notification
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE);
-            disableSelf(); // This is the preferred way to stop an AccessibilityService
         }
         else {
             stopForeground(true);
-            stopSelf();
         }
 
         Intent intent = new Intent(getApplicationContext(), MainActivity.class);
