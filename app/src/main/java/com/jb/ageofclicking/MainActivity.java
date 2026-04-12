@@ -25,11 +25,6 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         Log.i(TAG, "Creating main view");
 
-        // Stop app when we find the special EXIT flag
-        if (getIntent().getBooleanExtra("EXIT", false)) {
-            finish();
-        }
-
         // Load start menu
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);

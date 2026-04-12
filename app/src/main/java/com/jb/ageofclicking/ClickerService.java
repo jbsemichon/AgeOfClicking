@@ -110,19 +110,6 @@ public class ClickerService extends AccessibilityService implements Constants {
         return START_NOT_STICKY;
     }
 
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (overlay != null) {
-            windowManager.removeView(overlay);
-        }
-        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent.putExtra("EXIT", true);
-        startActivity(intent);
-    }
-
     /**
      * Called when the clicker's stop button is clicked.
      * Closes the clicker service and returns to the main activity.
@@ -131,7 +118,23 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     public void stopClicker(View view) {
         isRunning = false;
-        this.onDestroy();
+        if (overlay != null) {
+            windowManager.removeView(overlay);
+        }
+
+        // Stop the foreground notification
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopForeground(STOP_FOREGROUND_REMOVE);
+            disableSelf(); // This is the preferred way to stop an AccessibilityService
+        }
+        else {
+            stopForeground(true);
+            stopSelf();
+        }
+
+        Intent intent = new Intent(getApplicationContext(), MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        startActivity(intent);
     }
 
     /**
@@ -179,6 +182,8 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startDungeonStrategy(View view) {
         Log.i(TAG, "Starting dungeon strategy");
         isRunning = true;
+        strategyCount = 0;
+        updateStrategyCountTextField(strategyCount);
         farmLegendsDungeonStrategy();
     }
 
