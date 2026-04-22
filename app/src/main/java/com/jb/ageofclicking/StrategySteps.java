@@ -10,42 +10,26 @@ import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
 
-public class StrategySteps implements Constants {
+public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
 
     public final static String TAG = "STRATEGY_STEPS";
 
     private final ClickerService gestureService;
     private final SharedPreferences sharedPreferences;
 
+    // TODO The idea is we'll eventually split the gesture controls from the UI controls since it feels weird logically that the UI is
+    // tied to the gesture service. Therefore, we're baking this in from the start to make it easier later.
+    private final ClickerService clickerUI;
+
     public StrategySteps(ClickerService gestureService, SharedPreferences sharedPreferences) {
         this.gestureService = gestureService;
+        this.clickerUI = gestureService;
         this.sharedPreferences = sharedPreferences;
     }
 
-    /**
-     * Uses the media projection to detect the front of a wave at the light gate's position.
-     * Only returns when the light gate has been broken.
-     */
-    private void detectWaveCrest() {
-        updateStepTextField("Detecting wave crest");
-        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
-        Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
-        while(!waveGate.isGateBroken());
-        Log.d(TAG, "Light gate broken");
-    }
-
-    /**
-     * Reads the pixel stored in the shared storage under the given key.
-     * Returns #000000 if the key is invalid or has no value.
-     *
-     * @param key Key associated with the pixel value to read.
-     * @return String representing the given pixel's colour if the key is valid.
-     * #000000 otherwise.
-     */
-    private String readPixelFromSharedStorage(String key) {
-        updateStepTextField("Reading pixel from shared storage");
-        return sharedPreferences.getString(key, "#000000");
-    }
+    ////////////////////////////////////////////////////////////////////////
+    // Basic steps
+    ////////////////////////////////////////////////////////////////////////
 
     private void clickToPreviousBattle() {
         updateStepTextField("Going to previous battle");
@@ -98,6 +82,20 @@ public class StrategySteps implements Constants {
         tapWithPause(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y, Constants.DUNGEON_START_DELAY);
     }
 
+    private void beginGame() {
+        updateStepTextField("Starting game");
+        tap(Coordinates.START_GAME_BUTTON_X, Coordinates.START_GAME_BUTTON_Y);
+    }
+
+    private void endGame() {
+        updateStepTextField("Clicking on end game button");
+        tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
+    }
+
+    ////////////////////////////////////////////////////////////////////////
+    // Compound steps
+    ////////////////////////////////////////////////////////////////////////
+
     /**
      * Clicks the close button in the top left corner (pause icon) and then clicks the
      * end game button in the subsequent pop-up regardless of how many reward types
@@ -111,45 +109,91 @@ public class StrategySteps implements Constants {
     }
 
     /**
-     * Schedule the given steps to be executed in turn in the future.
-     * Will check if the strategy should still run before each step.
-     *
-     * @param steps Steps to be executed.
-     * @param delay Delay before the first step is executed in seconds.
+     * Reads the screen to detect the red colour of the final wave announcement.
+     * Will only return when it detects the third wave has started.
      */
-    private void scheduleSteps(CallableFunction[] steps, int delay) {
-        new Timer().schedule(
-            new TimerTask() {
-                @Override
-                public void run() {
-                    for (int i = 0; i < steps.length; i++) {
-                        try {
-                            if (!isRunning) {
-                                return;
-                            }
-                            steps[i].runAction();
-                            Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
-                        }
-                        catch (Exception e) {
-                            Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
-                        }
-                    }
-                    updateStrategyCountTextField(++strategyCount);
-                }
-            },
-            delay * 1000L
-        );
+    private void detectFinalWave() {
+        updateStepTextField("Detecting final wave");
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
     }
 
-    private void beginGame() {
-        updateStepTextField("Starting game");
-        tap(Coordinates.START_GAME_BUTTON_X, Coordinates.START_GAME_BUTTON_Y);
+    /**
+     * Searches the screen for the close button once the game has ended
+     * and the final menu is visible.
+     * Will not return until the close button is found.
+     */
+    private void detectGameEndFullScreen() {
+        updateStepTextField("Detecting end game button");
+        int[] pixelLocation = findFirstPixelOfColourWithinArea(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
+        Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
+        tap(pixelLocation[0], pixelLocation[1]);
     }
 
-    private void endGame() {
-        updateStepTextField("Clicking on end game button");
-        tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
+    /**
+     * Creates a light gate at a set position and waits for it to be broken
+     */
+    private void detectWaveCrest() {
+        updateStepTextField("Detecting wave crest");
+        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
+        Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
+        while(!waveGate.isGateBroken());
+        Log.d(TAG, "Light gate broken");
     }
+
+    ////////////////////////////////////////////////////////////////////////
+    // Utilities
+    ////////////////////////////////////////////////////////////////////////
+
+    /**
+     * Reads the pixel stored in the shared storage under the given key.
+     * Returns #000000 if the key is invalid or has no value.
+     *
+     * @param key Key associated with the pixel value to read.
+     * @return String representing the given pixel's colour if the key is valid.
+     * #000000 otherwise.
+     */
+    private String readPixelFromSharedStorage(String key) {
+        updateStepTextField("Reading pixel from shared storage");
+        return sharedPreferences.getString(key, "#000000");
+    }
+
+    /**
+     * Forces a new image to be read and blocks until a new one has been read.
+     */
+    private void waitForNewImage() {
+        final long newTime = ClickerMediaProjection.forceImageRefresh();
+        while (ClickerMediaProjection.getImageLastReadAt() == newTime) {
+            pause(Constants.NEW_IMAGE_WAIT_DURATION);
+        }
+    }
+
+    /**
+     * Finds the location of the first pixel to match the given colour within the given bounding box.
+     * Will not return until it has found a pixel matching the given colour.
+     *
+     * @param colourToFind Colour to search for in the current screen
+     * @param startX X corner of the top left corner of the box to search for pixel in
+     * @param startY Y corner of the top left corner of the box to search for pixel in
+     * @param rangeX Width of the bounding box to search for the pixel in
+     * @param rangeY Height of the bounding box to search for the pixel in
+     * @return The location of the first pixel of the given colour.
+     */
+    private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) {
+        Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
+        updateStepTextField("Searching for a pixel");
+        waitForNewImage();
+        int[] pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
+        while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
+            waitForNewImage();
+            pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
+        }
+        Log.d(TAG, "Found pixel at: (" + pixelLocation[0] + ", " + pixelLocation[1] + ")");
+        return pixelLocation;
+    }
+
+    ////////////////////////////////////////////////////////////////////////
+    // Gesture controls
+    ////////////////////////////////////////////////////////////////////////
 
     /**
      * Taps the given location then waits the given duration.
@@ -198,12 +242,55 @@ public class StrategySteps implements Constants {
         Log.i(TAG, "Swipe gesture succeeded: " + result);
     }
 
-    private void updateStepTextField(final String stepValue) {
-        this.gestureService.updateTextField(R.id.stepFieldValue, stepValue);
+    ////////////////////////////////////////////////////////////////////////
+    // UI controls
+    ////////////////////////////////////////////////////////////////////////
+
+    public void updateStepTextField(final String stepValue) {
+        this.clickerUI.updateTextField(R.id.stepFieldValue, stepValue);
     }
 
-    private void updateStrategyCountTextField(final int count) {
-        this.gestureService.updateTextField(R.id.strategyCountValue, String.valueOf(count));
+    public void updateStrategyCountTextField(final int count) {
+        this.clickerUI.updateTextField(R.id.strategyCountValue, String.valueOf(count));
     }
+
+    ////////////////////////////////////////////////////////////////////////
+    // To be replaced
+    /////////////////////////////////////////////////////////////////////
+
+    /**
+     * @deprecated Need to remove dependency from shared storage
+     * Uses the media projection to detect when the game has ended.
+     * Will only return when it detects the game has ended.
+     */
+    private void detectGameEndPixel() {
+        updateStepTextField("Detecting the end game pixel");
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
+    }
+
+    /**
+     * @deprecated Doesn't work
+     * Uses the media projection to detect when a wave has started.
+     * Only returns when the given number of waves have been detected
+     * leaving the base.
+     * Issue with this method is the screen shakes when damage is dealt
+     * therefore it is not reliable because the light gate will be
+     * broken even when no wave is present and gets stuck because it
+     * never detects it closing. Would need to use freeze skill in
+     * second slot to make temporarily reliable.
+     * Uncomment code to save pixel values in media projection code
+     * if you want to use again.
+     *
+     * @param waveCount Number of waves to detect.
+     */
+    private void detectPassingWave(int waveCount) {
+        final LightGate waveGate = new LightGate(Coordinates.WAVE_GATE_TOP_PIXEL_X, Coordinates.WAVE_GATE_TOP_PIXEL_Y, 300);
+        for (int i = 0; i < waveCount; i++) {
+            while(!waveGate.isGateBroken());
+            while(waveGate.isGateBroken());
+            Log.i(TAG, "Wave " + i + " has left the base");
+        }
+    }
+
 
 }

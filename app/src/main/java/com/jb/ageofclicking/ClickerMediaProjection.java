@@ -162,7 +162,7 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
      * Resets the last time an image was read to force the image to be
      * refreshed next time it is available.
      *
-     * @return The current time in milliseconds. Can be used to check
+     * @return The current time in milliseconds. Can be used to check whether
      * a newer image has been read.
      */
     public static synchronized long forceImageRefresh() {

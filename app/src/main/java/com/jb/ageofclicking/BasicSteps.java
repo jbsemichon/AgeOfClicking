@@ -1,0 +1,36 @@
+package com.jb.ageofclicking;
+
+import android.util.Log;
+
+public interface BasicSteps {
+
+    void updateStepTextField(final String stepValue);
+    void updateStrategyCountTextField(final int count);
+
+    ////////////////////////////////////////////////////////////////////////
+    // Basic steps
+    ////////////////////////////////////////////////////////////////////////
+
+    void clickToPreviousBattle();
+    void clickToNextBattle();
+    void clickFirstSkill();
+    void clickSecondSkill();
+    void clickThirdSkill();
+    void spawnHero();
+    void clickToHeroMenu();
+    void clickToDungeonsMenu();
+    void clickOnLegendsDungeon();
+    void startDungeon();
+    void beginGame();
+    void endGame();
+
+    ////////////////////////////////////////////////////////////////////////
+    // Compound steps
+    ////////////////////////////////////////////////////////////////////////
+
+    void leaveBattle();
+    void detectFinalWave();
+    void detectGameEndFullScreen();
+    void detectWaveCrest();
+
+}
