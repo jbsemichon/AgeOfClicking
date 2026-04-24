@@ -21,24 +21,6 @@ public class PlaceholderStrategy {
 //    }
 //
 //    /**
-//     * Waits for the basic game duration before using the third skill
-//     * and launching the hero. Will auto-detect when the game has ended
-//     * before closing it and returning to the previous battle.
-//     * Relies on push skill being in third slot and no additional
-//     * screen being displayed after game has ended.
-//     */
-//    private void autoDetectEndStrategy() {
-//        beginGame();
-//        scheduleSteps(new CallableFunction[] {
-//            this::clickThirdSkill,
-//            this::spawnHero,
-//            this::detectGameEndFullScreen,
-//            this::clickToPreviousBattle,
-//            this::autoDetectEndStrategy
-//        }, Constants.GAME_DURATION);
-//    }
-//
-//    /**
 //     * Auto-detects when the final wave is being launched before
 //     * using the third skill and spawning the hero.
 //     * Relies on push skill being in third slot and no additional

@@ -14,6 +14,7 @@ public abstract class Strategy {
     protected float totalExecutionTime = 0;
 
     protected int executionCount = 0;
+    protected int delayBetweenRuns = 1;
 
     protected CallableFunction[] strategy = {};
 
@@ -29,52 +30,36 @@ public abstract class Strategy {
 
     public void run() {
         isRunning = true;
+        // TODO because of this setup we stay in this loop instead of "creating a new thread" as we did previously with the timer.
+        // Probably need to wrap this within its own timer so the button press can return.
         while (isRunning) {
-            this.updateStrategyCountTextField();
+            updateStrategyCountTextField();
             long currentTime = new Date().getTime();
-            this.executingSteps = true;
-            this.scheduleSteps(this.strategy, 1);
-            while (!this.executingSteps) {}
+            executingSteps = true;
+            try {
+                Thread.sleep(delayBetweenRuns * 1000L);
+            }
+            catch(Exception e) {
+                Log.e(TAG, "Error when waiting before executing strategy");
+            }
+            for (int i = 0; i < this.strategy.length; i++) {
+                try {
+                    if (!isRunning) {
+                        return;
+                    }
+                    Log.i(TAG, "Executing step: " + i);
+                    this.strategy[i].runAction();
+                    Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
+                }
+                catch (Exception e) {
+                    Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
+                }
+            }
+            executingSteps = false;
             long executionTime = new Date().getTime() - currentTime;
             executionCount++;
             totalExecutionTime += executionTime;
         }
-    }
-
-    /**
-     * Schedule the given steps to be executed in turn in the future.
-     * Will check if the strategy should still run before each step.
-     *
-     * @param steps Steps to be executed.
-     * @param delay Delay before the first step is executed in seconds.
-     */
-    private void scheduleSteps(CallableFunction[] steps, int delay) {
-        if (steps.length == 0) {
-            Log.e(TAG, "Unable to run strategy because the steps are empty");
-            return;
-        }
-
-        new Timer().schedule(
-            new TimerTask() {
-                @Override
-                public void run() {
-                    for (int i = 0; i < steps.length; i++) {
-                        try {
-                            if (!isRunning) {
-                                return;
-                            }
-                            steps[i].runAction();
-                            Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
-                        }
-                        catch (Exception e) {
-                            Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
-                        }
-                    }
-                    executingSteps = false;
-                }
-            },
-            delay * 1000L
-        );
     }
 
     public void pause() {

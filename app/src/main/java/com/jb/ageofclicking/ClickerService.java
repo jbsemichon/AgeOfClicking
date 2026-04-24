@@ -21,7 +21,11 @@ import android.widget.TextView;
 
 import androidx.core.app.NotificationCompat;
 
+import com.jb.ageofclicking.Strategies.BasicStrategy;
 import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
+
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class ClickerService extends AccessibilityService implements Constants {
 
@@ -46,7 +50,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     
     private View overlay;
     private WindowManager windowManager;
-    private final SharedPreferences sharedPreferences = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
+    private SharedPreferences sharedPreferences;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -68,13 +72,13 @@ public class ClickerService extends AccessibilityService implements Constants {
         Log.i(TAG, "Creating clicker service");
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         overlay = LayoutInflater.from(this).inflate(R.layout.service_clicker, null);
-
+        this.sharedPreferences = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         // Set overlay's position otherwise it won't appear in the correct place
         params.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
-//        Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
-//        repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
+        Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
+        repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
 //
 //        Button heroStrategyButton = overlay.findViewById(R.id.startHeroStrategy);
 //        heroStrategyButton.setOnClickListener(this::startHeroStrategy);
@@ -144,17 +148,25 @@ public class ClickerService extends AccessibilityService implements Constants {
 //        basicGameStrategy();
 //    }
 //
-//    /**
-//     * Called when the clicker's start button is clicked.
-//     * Launches the chosen repeat strategy.
-//     *
-//     * @param view Not used but required by the onClick listener.
-//     */
-//    public void startRepeatClicker(View view) {
-//        Log.i(TAG, "Starting repeat strategy");
-//        isRunning = true;
-//        autoDetectEndStrategy();
-//    }
+    /**
+     * Called when the clicker's start button is clicked.
+     * Launches the chosen repeat strategy.
+     *
+     * @param view Not used but required by the onClick listener.
+     */
+    public void startRepeatClicker(View view) {
+        Log.i(TAG, "Starting repeat strategy");
+        BasicStrategy strategy = new BasicStrategy(this, this.sharedPreferences);
+        new Timer().schedule(
+            new TimerTask() {
+                @Override
+                public void run() {
+                    strategy.run();
+                }
+            },
+            1000L
+        );
+    }
 //
 //    /**
 //     * Called when the clicker's start hero button is clicked.
@@ -177,9 +189,15 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void startDungeonStrategy(View view) {
         Log.i(TAG, "Starting dungeon strategy");
         DungeonFarmStrategy strategy = new DungeonFarmStrategy(this, this.sharedPreferences);
-
-//        updateStrategyCountTextField(strategyCount);
-//        farmLegendsDungeonStrategy();
+        new Timer().schedule(
+            new TimerTask() {
+                @Override
+                public void run() {
+                    strategy.run();
+                }
+            },
+            1000L
+        );
     }
 
     public void updateTextField(final int fieldId, final String newText) {

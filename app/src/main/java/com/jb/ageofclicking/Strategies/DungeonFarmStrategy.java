@@ -10,6 +10,8 @@ public class DungeonFarmStrategy extends Strategy {
 
     public DungeonFarmStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
         super(gestureService, sharedPreferences);
+        this.strategySteps.clickToHeroMenu();
+        this.strategySteps.clickToDungeonsMenu();
         this.strategy = new CallableFunction[] {
             this.strategySteps::startDungeon,
             this.strategySteps::detectWaveCrest,
@@ -17,20 +19,5 @@ public class DungeonFarmStrategy extends Strategy {
             this.strategySteps::leaveBattle
         };
     }
-
-    //    /**
-//     * Since the hero farming strategy has some initialisation steps,
-//     * it can't be executed in a loop. Therefore, group the repeatable steps here.
-//     */
-//    private void farmLegendsDungeonStrategyStepsLoop() {
-//        scheduleSteps(new CallableFunction[] {
-//            this::startDungeon,
-//            this::detectWaveCrest,
-//            this::clickThirdSkill,
-//            this::leaveBattle,
-//            this::farmLegendsDungeonStrategyStepsLoop
-//        }, 1);
-//    }
-
 
 }

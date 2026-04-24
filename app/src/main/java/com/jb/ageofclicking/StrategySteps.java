@@ -31,63 +31,63 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     // Basic steps
     ////////////////////////////////////////////////////////////////////////
 
-    private void clickToPreviousBattle() {
+    public void clickToPreviousBattle() {
         updateStepTextField("Going to previous battle");
         tap(Coordinates.PREVIOUS_BATTLE_X, Coordinates.PREVIOUS_BATTLE_Y);
     }
 
-    private void clickToNextBattle() {
+    public void clickToNextBattle() {
         updateStepTextField("Going to next battle");
         tap(Coordinates.NEXT_BATTLE_X, Coordinates.NEXT_BATTLE_Y);
     }
 
-    private void clickFirstSkill() {
+    public void clickFirstSkill() {
         updateStepTextField("Clicking first skill");
         tap(Coordinates.SKILL_1_X, Coordinates.SKILL_1_Y);
     }
 
-    private void clickSecondSkill() {
+    public void clickSecondSkill() {
         updateStepTextField("Clicking second skill");
         tap(Coordinates.SKILL_2_X, Coordinates.SKILL_2_Y);
     }
 
-    private void clickThirdSkill() {
+    public void clickThirdSkill() {
         updateStepTextField("Clicking third skill");
         tap(Coordinates.SKILL_3_X, Coordinates.SKILL_3_Y);
     }
 
-    private void spawnHero() {
+    public void spawnHero() {
         updateStepTextField("Spawning hero");
         tap(Coordinates.SPAWN_HERO_X, Coordinates.SPAWN_HERO_Y);
     }
 
-    private void clickToHeroMenu() {
+    public void clickToHeroMenu() {
         updateStepTextField("Navigating to hero menu");
         tapWithPause(Coordinates.UPGRADES_MENU_X, Coordinates.UPGRADES_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
         tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
     }
 
-    private void clickToDungeonsMenu() {
+    public void clickToDungeonsMenu() {
         updateStepTextField("Going to dungeons menu");
         tapWithPause(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y, Constants.DELAY_BETWEEN_STEPS);
     }
 
-    private void clickOnLegendsDungeon() {
+    public void clickOnLegendsDungeon() {
         updateStepTextField("Clicking on legends dungeon");
         tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
     }
 
-    private void startDungeon() {
+    public void startDungeon() {
         updateStepTextField("Starting dungeon");
         tapWithPause(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y, Constants.DUNGEON_START_DELAY);
     }
 
-    private void beginGame() {
+    public void beginGame() {
         updateStepTextField("Starting game");
         tap(Coordinates.START_GAME_BUTTON_X, Coordinates.START_GAME_BUTTON_Y);
     }
 
-    private void endGame() {
+    public void endGame() {
         updateStepTextField("Clicking on end game button");
         tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
     }
@@ -101,7 +101,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * end game button in the subsequent pop-up regardless of how many reward types
      * have been gained.
      */
-    private void leaveBattle() {
+    public void leaveBattle() {
         updateStepTextField("Leaving battle");
         tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, 400L);
         final int[] confirmationLocation = findFirstPixelOfColourWithinArea(BLUE_BUTTON_COLOUR, 410, 50, 1290, 50);
@@ -112,7 +112,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * Reads the screen to detect the red colour of the final wave announcement.
      * Will only return when it detects the third wave has started.
      */
-    private void detectFinalWave() {
+    public void detectFinalWave() {
         updateStepTextField("Detecting final wave");
         while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
     }
@@ -122,7 +122,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * and the final menu is visible.
      * Will not return until the close button is found.
      */
-    private void detectGameEndFullScreen() {
+    public void detectGameEndFullScreen() {
         updateStepTextField("Detecting end game button");
         int[] pixelLocation = findFirstPixelOfColourWithinArea(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
         Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
@@ -132,7 +132,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     /**
      * Creates a light gate at a set position and waits for it to be broken
      */
-    private void detectWaveCrest() {
+    public void detectWaveCrest() {
         updateStepTextField("Detecting wave crest");
         final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
         Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
