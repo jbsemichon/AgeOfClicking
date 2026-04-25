@@ -10,8 +10,8 @@ public class DungeonFarmStrategy extends Strategy {
 
     public DungeonFarmStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
         super(gestureService, sharedPreferences);
-        this.strategySteps.clickToHeroMenu();
         this.strategySteps.clickToDungeonsMenu();
+        this.strategySteps.clickOnLegendsDungeon();
         this.strategy = new CallableFunction[] {
             this.strategySteps::startDungeon,
             this.strategySteps::detectWaveCrest,

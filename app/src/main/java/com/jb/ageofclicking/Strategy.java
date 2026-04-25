@@ -30,6 +30,13 @@ public abstract class Strategy {
 
     public void run() {
         isRunning = true;
+        // Wait for any initialisation steps to complete before starting strategy
+        try {
+            Thread.sleep(1000L);
+        }
+        catch(Exception e) {
+            Log.e(TAG, "Error when waiting for prerequisites");
+        }
         // TODO because of this setup we stay in this loop instead of "creating a new thread" as we did previously with the timer.
         // Probably need to wrap this within its own timer so the button press can return.
         while (isRunning) {
