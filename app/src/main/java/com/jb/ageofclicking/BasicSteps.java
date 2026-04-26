@@ -10,6 +10,8 @@ public interface BasicSteps {
 
     void updateStepTextField(final String stepValue);
     void updateStrategyCountTextField(final int count);
+    void updateStartTimeTextField(final String startTime);
+    void updateAverageTimeTextField(final String averageTime);
 
     ////////////////////////////////////////////////////////////////////////
     // Basic steps

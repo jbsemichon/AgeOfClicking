@@ -3,4 +3,13 @@
     <dimen name="buttonWidth">64dp</dimen>
     <dimen name="buttonHeight">48dp</dimen>
     <dimen name="gapBetweenButtons">16dp</dimen>
+
+    <dimen name="row1TopMargin">8dp</dimen>
+    <dimen name="row2TopMargin">60dp</dimen>
+    <dimen name="row3TopMargin">85dp</dimen>
+
+    <dimen name="col1LeftMargin">10dp</dimen>
+    <dimen name="col2LeftMargin">130dp</dimen>
+    <dimen name="col3LeftMargin">260dp</dimen>
+
 </resources>

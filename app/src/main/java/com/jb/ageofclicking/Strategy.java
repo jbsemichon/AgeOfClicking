@@ -1,9 +1,15 @@
 package com.jb.ageofclicking;
 
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.util.Log;
 
+import java.text.DateFormat;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.Locale;
 
 public abstract class Strategy {
 
@@ -28,6 +34,8 @@ public abstract class Strategy {
     }
 
     public void run() {
+        updateStartTimeTextField();
+        updateAverageExecutionTimeTextField(true);
         isRunning = true;
         executeSteps(this.setup);
         while (isRunning) {
@@ -43,8 +51,9 @@ public abstract class Strategy {
             executeSteps(this.strategy);
             executingSteps = false;
             long executionTime = new Date().getTime() - currentTime;
-            executionCount++;
             totalExecutionTime += executionTime;
+            executionCount++;
+            updateAverageExecutionTimeTextField(false);
         }
     }
 
@@ -80,6 +89,27 @@ public abstract class Strategy {
 
     public void updateStrategyCountTextField() {
         this.strategySteps.updateStrategyCountTextField(this.executionCount);
+    }
+
+    public void updateAverageExecutionTimeTextField(boolean reset) {
+        if (reset) {
+            this.strategySteps.updateAverageTimeTextField("-");
+            return;
+        }
+        // Converting from milliseconds to seconds
+        float averageExecutionTime = totalExecutionTime / (executionCount * 1000);
+        float roundedAverageExecutionTime = ((float) Math.round(averageExecutionTime * 100)) / 100;
+        this.strategySteps.updateAverageTimeTextField(String.valueOf(roundedAverageExecutionTime));
+    }
+
+    public void updateStartTimeTextField() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            DateFormat df = DateFormat.getTimeInstance();
+            this.strategySteps.updateStartTimeTextField(df.format(new Date()));
+            return;
+        }
+        DateTimeFormatter dtf = DateTimeFormatter.ofPattern("HH:mm");
+        this.strategySteps.updateStartTimeTextField(dtf.format(LocalDateTime.now()));
     }
 
     public void stop() {

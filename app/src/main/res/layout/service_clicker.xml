@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/round_outline"
     android:layout_width="wrap_content"
-    android:layout_height="90dp">
+    android:layout_height="110dp">
 
     <RelativeLayout
         android:layout_width="wrap_content"
@@ -14,15 +14,15 @@
             android:id="@+id/startRepeatStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="8dp"
-            android:layout_marginStart="@dimen/gapBetweenButtons"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
             android:text="@string/iconRepeatEmoji" />
 
         <Button
             android:id="@+id/startHeroStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startRepeatStrategy"
             android:text="@string/iconHeroEmoji" />
@@ -31,7 +31,7 @@
             android:id="@+id/startDungeonStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startHeroStrategy"
             android:text="@string/iconDungeonEmoji" />
@@ -40,39 +40,64 @@
             android:id="@+id/stopClicker"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_marginEnd="16dp"
             android:layout_toEndOf="@+id/startDungeonStrategy"
             android:text="@string/iconClose" />
 
+<!--////////////////////////////////////////////-->
+<!--////// First row-->
+<!--////////////////////////////////////////////-->
+
         <TextView
-            android:id="@+id/stepFieldCaption"
+            android:id="@+id/startTimeCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="70dp"
-            android:layout_marginStart="16dp"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
             android:textColor="@color/black"
-            android:text="Step:">
+            android:text="Start time:">
         </TextView>
 
         <TextView
-            android:id="@+id/stepFieldValue"
+            android:id="@+id/startTimeValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="70dp"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="2dp"
-            android:layout_toEndOf="@id/stepFieldCaption"
+            android:layout_toEndOf="@id/startTimeCaption"
             android:textColor="@color/black"
-            android:text="">
+            android:text="-">
+        </TextView>
+
+        <TextView
+            android:id="@+id/averageTimeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="@dimen/col2LeftMargin"
+            android:textColor="@color/black"
+            android:text="Average time:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/averageTimeValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/averageTimeCaption"
+            android:textColor="@color/black"
+            android:text="-">
         </TextView>
 
         <TextView
             android:id="@+id/strategyCountCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="70dp"
-            android:layout_marginStart="250dp"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="@dimen/col3LeftMargin"
             android:textColor="@color/black"
             android:text="Count:">
         </TextView>
@@ -81,11 +106,37 @@
             android:id="@+id/strategyCountValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="70dp"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="2dp"
             android:layout_toEndOf="@id/strategyCountCaption"
             android:textColor="@color/black"
-            android:text="0">
+            android:text="-">
         </TextView>
+
+<!--////////////////////////////////////////////-->
+<!--////// Second row-->
+<!--////////////////////////////////////////////-->
+
+        <TextView
+            android:id="@+id/stepFieldCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row3TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:textColor="@color/black"
+            android:text="Step:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/stepFieldValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row3TopMargin"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/stepFieldCaption"
+            android:textColor="@color/black"
+            android:text="-">
+        </TextView>
+
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

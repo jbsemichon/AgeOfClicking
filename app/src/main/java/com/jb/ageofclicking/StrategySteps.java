@@ -264,6 +264,14 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         this.clickerUI.updateTextField(R.id.strategyCountValue, String.valueOf(count));
     }
 
+    public void updateAverageTimeTextField(final String averageTime) {
+        this.clickerUI.updateTextField(R.id.averageTimeValue, averageTime);
+    }
+
+    public void updateStartTimeTextField(final String startTime) {
+        this.clickerUI.updateTextField(R.id.startTimeValue, startTime);
+    }
+
     ////////////////////////////////////////////////////////////////////////
     // To be replaced
     /////////////////////////////////////////////////////////////////////
