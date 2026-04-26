@@ -4,8 +4,6 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import java.util.Date;
-import java.util.Timer;
-import java.util.TimerTask;
 
 public abstract class Strategy {
 
@@ -16,6 +14,7 @@ public abstract class Strategy {
     protected int executionCount = 0;
     protected int delayBetweenRuns = 1;
 
+    protected CallableFunction[] setup = {};
     protected CallableFunction[] strategy = {};
 
     protected final BasicSteps strategySteps;
@@ -30,15 +29,7 @@ public abstract class Strategy {
 
     public void run() {
         isRunning = true;
-        // Wait for any initialisation steps to complete before starting strategy
-        try {
-            Thread.sleep(1000L);
-        }
-        catch(Exception e) {
-            Log.e(TAG, "Error when waiting for prerequisites");
-        }
-        // TODO because of this setup we stay in this loop instead of "creating a new thread" as we did previously with the timer.
-        // Probably need to wrap this within its own timer so the button press can return.
+        executeSteps(this.setup);
         while (isRunning) {
             updateStrategyCountTextField();
             long currentTime = new Date().getTime();
@@ -49,23 +40,33 @@ public abstract class Strategy {
             catch(Exception e) {
                 Log.e(TAG, "Error when waiting before executing strategy");
             }
-            for (int i = 0; i < this.strategy.length; i++) {
-                try {
-                    if (!isRunning) {
-                        return;
-                    }
-                    Log.i(TAG, "Executing step: " + i);
-                    this.strategy[i].runAction();
-                    Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
-                }
-                catch (Exception e) {
-                    Log.i(TAG, "Error executing step: " + i + " of strategy.", e);
-                }
-            }
+            executeSteps(this.strategy);
             executingSteps = false;
             long executionTime = new Date().getTime() - currentTime;
             executionCount++;
             totalExecutionTime += executionTime;
+        }
+    }
+
+    private void executeSteps(CallableFunction[] steps) {
+        if (!executingSteps) {
+            Log.i(TAG, "Executing strategy");
+        }
+        else {
+            Log.i(TAG, "Running prerequisites");
+        }
+        for (int i = 0; i < steps.length; i++) {
+            try {
+                if (!isRunning) {
+                    return;
+                }
+                Log.i(TAG, "Executing step: " + i);
+                steps[i].runAction();
+                Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
+            }
+            catch (Exception e) {
+                Log.i(TAG, "Error executing step: " + i, e);
+            }
         }
     }
 

@@ -20,7 +20,10 @@ public class BasicStrategy extends Strategy {
         super(gestureService, sharedPreferences);
         this.delayBetweenRuns = Constants.GAME_DURATION;
 
-        this.strategySteps.beginGame();
+        this.setup = new CallableFunction[] {
+            this.strategySteps::beginGame
+        };
+
         this.strategy = new CallableFunction[] {
             this.strategySteps::clickThirdSkill,
             this.strategySteps::spawnHero,

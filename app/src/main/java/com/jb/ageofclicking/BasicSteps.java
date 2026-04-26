@@ -4,6 +4,10 @@ import android.util.Log;
 
 public interface BasicSteps {
 
+    ////////////////////////////////////////////////////////////////////////
+    // UI controls
+    ////////////////////////////////////////////////////////////////////////
+
     void updateStepTextField(final String stepValue);
     void updateStrategyCountTextField(final int count);
 
