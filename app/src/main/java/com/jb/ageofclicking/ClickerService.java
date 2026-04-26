@@ -44,13 +44,10 @@ public class ClickerService extends AccessibilityService implements Constants {
         PixelFormat.TRANSLUCENT
     );
 
-    private boolean isRunning = false;
-
-    private int strategyCount = 0;
-    
     private View overlay;
     private WindowManager windowManager;
     private SharedPreferences sharedPreferences;
+    private Strategy currentStrategy;
 
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
@@ -118,7 +115,7 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @param view Not used but required by the onClick listener.
      */
     public void stopClicker(View view) {
-        isRunning = false;
+        currentStrategy.stop();
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
@@ -135,19 +132,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
     }
-
-//    /**
-//     * Called when the clicker's start button is clicked.
-//     * Launches the chosen strategy.
-//     *
-//     * @param view Not used but required by the onClick listener.
-//     */
-//    public void startClicker(View view) {
-//        Log.i(TAG, "Strategy running");
-//        isRunning = true;
-//        basicGameStrategy();
-//    }
-//
+    
     /**
      * Called when the clicker's start button is clicked.
      * Launches the chosen repeat strategy.
@@ -156,29 +141,17 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     public void startRepeatClicker(View view) {
         Log.i(TAG, "Starting repeat strategy");
-        BasicStrategy strategy = new BasicStrategy(this, this.sharedPreferences);
+        currentStrategy = new BasicStrategy(this, this.sharedPreferences);
         new Timer().schedule(
             new TimerTask() {
                 @Override
                 public void run() {
-                    strategy.run();
+                    currentStrategy.run();
                 }
             },
             1000L
         );
     }
-//
-//    /**
-//     * Called when the clicker's start hero button is clicked.
-//     * Launches the hero only strategy.
-//     *
-//     * @param view Not used but required by the onClick listener.
-//     */
-//    public void startHeroStrategy(View view) {
-//        Log.i(TAG, "Starting hero strategy");
-//        isRunning = true;
-//        onlyUseHeroStrategy();
-//    }
 
     /**
      * Called when the clicker's start dungeon button is clicked.
@@ -188,12 +161,12 @@ public class ClickerService extends AccessibilityService implements Constants {
      */
     public void startDungeonStrategy(View view) {
         Log.i(TAG, "Starting dungeon strategy");
-        DungeonFarmStrategy strategy = new DungeonFarmStrategy(this, this.sharedPreferences);
+        currentStrategy = new DungeonFarmStrategy(this, this.sharedPreferences);
         new Timer().schedule(
             new TimerTask() {
                 @Override
                 public void run() {
-                    strategy.run();
+                    currentStrategy.run();
                 }
             },
             1000L

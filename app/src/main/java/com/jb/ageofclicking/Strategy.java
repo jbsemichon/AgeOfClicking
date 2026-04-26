@@ -82,6 +82,10 @@ public abstract class Strategy {
         this.strategySteps.updateStrategyCountTextField(this.executionCount);
     }
 
+    public void stop() {
+        this.isRunning = false;
+    }
+
     public void reset() {
         executionCount = 0;
         totalExecutionTime = 0;

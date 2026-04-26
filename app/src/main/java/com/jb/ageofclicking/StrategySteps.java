@@ -140,11 +140,21 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         Log.d(TAG, "Light gate broken");
     }
 
+    /**
+     * Uses the media projection to detect when the game has ended.
+     * Will only return when it detects the game has ended.
+     */
+    public void detectGameEndPixel() {
+        updateStepTextField("Detecting the end game pixel");
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
+    }
+
     ////////////////////////////////////////////////////////////////////////
     // Utilities
     ////////////////////////////////////////////////////////////////////////
 
     /**
+     * @deprecated Need to remove
      * Reads the pixel stored in the shared storage under the given key.
      * Returns #000000 if the key is invalid or has no value.
      *
@@ -257,16 +267,6 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     ////////////////////////////////////////////////////////////////////////
     // To be replaced
     /////////////////////////////////////////////////////////////////////
-
-    /**
-     * @deprecated Need to remove dependency from shared storage
-     * Uses the media projection to detect when the game has ended.
-     * Will only return when it detects the game has ended.
-     */
-    private void detectGameEndPixel() {
-        updateStepTextField("Detecting the end game pixel");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
-    }
 
     /**
      * @deprecated Doesn't work

@@ -36,5 +36,6 @@ public interface BasicSteps {
     void detectFinalWave();
     void detectGameEndFullScreen();
     void detectWaveCrest();
+    void detectGameEndPixel();
 
 }
