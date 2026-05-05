@@ -15,6 +15,7 @@
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col1LeftMargin"
             android:text="@string/iconRepeatEmoji" />
 
@@ -23,6 +24,7 @@
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startRepeatStrategy"
             android:text="@string/iconHeroEmoji" />
@@ -32,7 +34,9 @@
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/gapBetweenButtons"
+            android:layout_marginEnd="@dimen/gapBetweenButtons"
             android:layout_toEndOf="@+id/startHeroStrategy"
             android:text="@string/iconDungeonEmoji" />
 

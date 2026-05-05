@@ -58,7 +58,7 @@ public abstract class Strategy {
     }
 
     private void executeSteps(CallableFunction[] steps) {
-        if (!executingSteps) {
+        if (executingSteps) {
             Log.i(TAG, "Executing strategy");
         }
         else {
@@ -69,6 +69,7 @@ public abstract class Strategy {
                 if (!isRunning) {
                     return;
                 }
+                while (isPaused) {}
                 Log.i(TAG, "Executing step: " + i);
                 steps[i].runAction();
                 Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
@@ -80,10 +81,12 @@ public abstract class Strategy {
     }
 
     public void pause() {
+        Log.i(TAG, "Paused strategy");
         isPaused = true;
     }
 
     public void resume() {
+        Log.i(TAG, "Resuming strategy");
         isPaused = false;
     }
 

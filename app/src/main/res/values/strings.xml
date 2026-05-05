@@ -6,6 +6,7 @@
     <string name="iconRepeatEmoji">🔄</string>
     <string name="iconPlayUnicode">\u25B6</string>
     <string name="iconPlayEmoji">▶️</string>
+    <string name="iconPause">\u23F8</string>
     <string name="iconClose">\u274C</string>
     <string name="iconHeroEmoji">⚔</string>
     <string name="iconDungeonUnicode">\u1F3F0</string>

@@ -2,8 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/round_outline"
-    android:layout_width="330dp"
-    android:layout_height="110dp">
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -15,10 +15,36 @@
         <!--////////////////////////////////////////////-->
 
         <TextView
-            android:id="@+id/startTimeCaption"
+            android:id="@+id/stepFieldCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:textColor="@color/black"
+            android:text="Step:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/stepFieldValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/stepFieldCaption"
+            android:textColor="@color/black"
+            android:text="-">
+        </TextView>
+
+
+        <!--////////////////////////////////////////////-->
+        <!--////// Second row-->
+        <!--////////////////////////////////////////////-->
+
+        <TextView
+            android:id="@+id/startTimeCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="@dimen/col1LeftMargin"
             android:textColor="@color/black"
             android:text="Start time:">
@@ -28,7 +54,7 @@
             android:id="@+id/startTimeValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="2dp"
             android:layout_toEndOf="@id/startTimeCaption"
             android:textColor="@color/black"
@@ -39,7 +65,7 @@
             android:id="@+id/averageTimeCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="@dimen/col2LeftMargin"
             android:textColor="@color/black"
             android:text="Average time:">
@@ -49,7 +75,7 @@
             android:id="@+id/averageTimeValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="2dp"
             android:layout_toEndOf="@id/averageTimeCaption"
             android:textColor="@color/black"
@@ -60,7 +86,7 @@
             android:id="@+id/strategyCountCaption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="@dimen/col3LeftMargin"
             android:textColor="@color/black"
             android:text="Count:">
@@ -70,44 +96,34 @@
             android:id="@+id/strategyCountValue"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginStart="2dp"
+            android:layout_marginEnd="8dp"
             android:layout_toEndOf="@id/strategyCountCaption"
             android:textColor="@color/black"
             android:text="-">
         </TextView>
 
         <!--////////////////////////////////////////////-->
-        <!--////// Second row-->
+        <!--////// Third row-->
         <!--////////////////////////////////////////////-->
 
-        <TextView
-            android:id="@+id/stepFieldCaption"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row2TopMargin"
+        <Button
+            android:id="@+id/pauseClicker"
+            android:layout_width="@dimen/buttonWidth"
+            android:layout_height="@dimen/buttonHeight"
+            android:layout_marginTop="@dimen/row3TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col1LeftMargin"
-            android:textColor="@color/black"
-            android:text="Step:">
-        </TextView>
-
-        <TextView
-            android:id="@+id/stepFieldValue"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row2TopMargin"
-            android:layout_marginStart="2dp"
-            android:layout_toEndOf="@id/stepFieldCaption"
-            android:textColor="@color/black"
-            android:text="-">
-        </TextView>
+            android:text="@string/iconPause" />
 
         <Button
             android:id="@+id/stopClicker"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="@dimen/row2TopMargin"
-            android:layout_marginStart="@dimen/col3LeftMargin"
+            android:layout_marginTop="@dimen/row3TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginStart="@dimen/col2LeftMargin"
             android:text="@string/iconClose" />
 
     </RelativeLayout>
