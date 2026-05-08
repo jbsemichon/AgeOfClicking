@@ -11,4 +11,7 @@
     <string name="iconHeroEmoji">⚔</string>
     <string name="iconDungeonUnicode">\u1F3F0</string>
     <string name="iconDungeonEmoji">🏰</string>
+    <string name="iconConstructionUnicode">\u1F6A7</string>
+    <string name="iconConstructionEmoji">🏗️</string>
+    <string name="iconBackArrowUnicode">\u293E</string>
 </resources>

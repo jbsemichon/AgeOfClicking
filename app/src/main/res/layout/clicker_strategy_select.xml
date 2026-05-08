@@ -2,8 +2,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:background="@drawable/round_outline"
-    android:layout_width="250dp"
-    android:layout_height="70dp">
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
 
     <RelativeLayout
         android:layout_width="match_parent"
@@ -11,23 +11,23 @@
         app:layout_constraintStart_toStartOf="parent">
 
         <Button
-            android:id="@+id/startRepeatStrategy"
+            android:id="@+id/backButton"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col1LeftMargin"
-            android:text="@string/iconRepeatEmoji" />
+            android:text="@string/iconBackArrowUnicode" />
 
         <Button
-            android:id="@+id/startHeroStrategy"
+            android:id="@+id/startRepeatStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/gapBetweenButtons"
-            android:layout_toEndOf="@+id/startRepeatStrategy"
-            android:text="@string/iconHeroEmoji" />
+            android:layout_toEndOf="@+id/backButton"
+            android:text="@string/iconRepeatEmoji" />
 
         <Button
             android:id="@+id/startDungeonStrategy"
@@ -36,9 +36,20 @@
             android:layout_marginTop="@dimen/row1TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/gapBetweenButtons"
-            android:layout_marginEnd="@dimen/gapBetweenButtons"
-            android:layout_toEndOf="@+id/startHeroStrategy"
+            android:layout_toEndOf="@+id/startRepeatStrategy"
             android:text="@string/iconDungeonEmoji" />
+
+        <Button
+            android:id="@+id/testStrategyButton"
+            android:layout_width="@dimen/buttonWidth"
+            android:layout_height="@dimen/buttonHeight"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginStart="@dimen/gapBetweenButtons"
+            android:layout_toEndOf="@+id/startDungeonStrategy"
+            android:layout_marginEnd="@dimen/gapBetweenButtons"
+            android:text="@string/iconConstructionEmoji" />
+
 
     </RelativeLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

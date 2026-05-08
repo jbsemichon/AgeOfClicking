@@ -99,10 +99,7 @@ public abstract class Strategy {
             this.strategySteps.updateAverageTimeTextField("-");
             return;
         }
-        // Converting from milliseconds to seconds
-        float averageExecutionTime = totalExecutionTime / (executionCount * 1000);
-        float roundedAverageExecutionTime = ((float) Math.round(averageExecutionTime * 100)) / 100;
-        this.strategySteps.updateAverageTimeTextField(String.valueOf(roundedAverageExecutionTime));
+        this.strategySteps.updateAverageTimeTextField(String.valueOf(getAverageExecutionTime()));
     }
 
     public void updateStartTimeTextField() {
@@ -128,7 +125,10 @@ public abstract class Strategy {
         if (executionCount == 0) {
             return 0;
         }
-        return totalExecutionTime / executionCount;
+
+        // Converting from milliseconds to seconds
+        float averageExecutionTime = totalExecutionTime / (executionCount * 1000);
+        return ((float) Math.round(averageExecutionTime * 100)) / 100;
     }
 
 }

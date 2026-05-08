@@ -35,7 +35,6 @@
             android:text="-">
         </TextView>
 
-
         <!--////////////////////////////////////////////-->
         <!--////// Second row-->
         <!--////////////////////////////////////////////-->
@@ -109,7 +108,7 @@
         <!--////////////////////////////////////////////-->
 
         <Button
-            android:id="@+id/pauseClicker"
+            android:id="@+id/pauseStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row3TopMargin"
@@ -118,12 +117,12 @@
             android:text="@string/iconPause" />
 
         <Button
-            android:id="@+id/stopClicker"
+            android:id="@+id/stopStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row3TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
-            android:layout_marginStart="@dimen/col2LeftMargin"
+            android:layout_marginStart="@dimen/col3LeftMargin"
             android:text="@string/iconClose" />
 
     </RelativeLayout>

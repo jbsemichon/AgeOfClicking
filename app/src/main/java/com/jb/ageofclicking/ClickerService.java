@@ -24,6 +24,7 @@ import androidx.core.app.NotificationCompat;
 
 import com.jb.ageofclicking.Strategies.BasicStrategy;
 import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
+import com.jb.ageofclicking.Strategies.EmptyStrategy;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -118,11 +119,17 @@ public class ClickerService extends AccessibilityService implements Constants {
         clickerStrategySelectViewParams.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
+        Button backButton = overlay.findViewById(R.id.backButton);
+        backButton.setOnClickListener(this::stopClicker);
+
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
         repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
 
         Button startClickerButton = overlay.findViewById(R.id.startDungeonStrategy);
         startClickerButton.setOnClickListener(this::startDungeonStrategy);
+
+        Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
+        testStrategyButton.setOnClickListener(this::startEmptyStrategy);
 
         if (addView) {
             windowManager.addView(overlay, clickerStrategySelectViewParams);
@@ -141,12 +148,11 @@ public class ClickerService extends AccessibilityService implements Constants {
         // Set overlay's position otherwise it won't appear in the correct place
         clickerRunningViewParams.gravity = Gravity.TOP | Gravity.START;
 
-        Button pauseClickerButton = overlay.findViewById(R.id.pauseClicker);
-        pauseClickerButton.setOnClickListener(this::pauseClicker);
+        Button pauseClickerButton = overlay.findViewById(R.id.pauseStrategy);
+        pauseClickerButton.setOnClickListener(this::pauseStrategy);
 
-
-        Button stopClickerButton = overlay.findViewById(R.id.stopClicker);
-        stopClickerButton.setOnClickListener(this::stopClicker);
+        Button stopClickerButton = overlay.findViewById(R.id.stopStrategy);
+        stopClickerButton.setOnClickListener(this::stopStrategy);
 
         if (addView) {
             windowManager.addView(overlay, clickerRunningViewParams);
@@ -178,7 +184,12 @@ public class ClickerService extends AccessibilityService implements Constants {
         startActivity(intent);
     }
 
-    public void pauseClicker(View view) {
+    public void stopStrategy(View view) {
+        currentStrategy.stop();
+        launchStrategySelectionView(true);
+    }
+
+    public void pauseStrategy(View view) {
         if (currentStrategy.isPaused) {
             currentStrategy.resume();
         }
@@ -227,6 +238,12 @@ public class ClickerService extends AccessibilityService implements Constants {
             },
             1000L
         );
+    }
+
+    public void startEmptyStrategy(View view) {
+        Log.i(TAG, "Starting empty strategy");
+        launchStrategyRunningView(true);
+        currentStrategy = new EmptyStrategy(this, this.sharedPreferences);
     }
 
     public void updateTextField(final int fieldId, final String newText) {
