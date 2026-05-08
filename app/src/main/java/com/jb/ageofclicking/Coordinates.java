@@ -34,6 +34,15 @@ public interface Coordinates {
     int LEAVE_GAME_BUTTON_X = 983;
     int LEAVE_GAME_BUTTON_Y = 265;
 
+    int FIRST_UNIT_X = 457;
+    int FIRST_UNIT_Y = 2089;
+
+    int SECOND_UNIT_X = 687;
+    int SECOND_UNIT_Y = 2089;
+
+    int THIRD_UNIT_X = 900;
+    int THIRD_UNIT_Y = 2089;
+
     int SKILL_1_X = 570;
     int SKILL_1_Y = 1815;
 

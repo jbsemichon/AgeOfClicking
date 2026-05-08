@@ -22,6 +22,7 @@ import android.widget.TextView;
 
 import androidx.core.app.NotificationCompat;
 
+import com.jb.ageofclicking.Strategies.AllSkillsStrategy;
 import com.jb.ageofclicking.Strategies.BasicStrategy;
 import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
 import com.jb.ageofclicking.Strategies.EmptyStrategy;
@@ -123,13 +124,16 @@ public class ClickerService extends AccessibilityService implements Constants {
         backButton.setOnClickListener(this::stopClicker);
 
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
-        repeatStrategyButton.setOnClickListener(this::startRepeatClicker);
+        repeatStrategyButton.setOnClickListener((View view) -> startStrategy(view, new BasicStrategy(this, this.sharedPreferences)));
 
         Button startClickerButton = overlay.findViewById(R.id.startDungeonStrategy);
-        startClickerButton.setOnClickListener(this::startDungeonStrategy);
+        startClickerButton.setOnClickListener((View view) -> startStrategy(view, new DungeonFarmStrategy(this, this.sharedPreferences)));
+
+        Button startAllSkillsButton = overlay.findViewById(R.id.startAllSkillsStrategy);
+        startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this, this.sharedPreferences)));
 
         Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
-        testStrategyButton.setOnClickListener(this::startEmptyStrategy);
+        testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this, this.sharedPreferences)));
 
         if (addView) {
             windowManager.addView(overlay, clickerStrategySelectViewParams);
@@ -199,15 +203,16 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     /**
-     * Called when the clicker's start button is clicked.
-     * Launches the chosen repeat strategy.
+     * Button handler for when one of the clicker's start strategy buttons is clicked.
+     * Launches the running strategy view and starts the passed strategy.
      *
      * @param view Not used but required by the onClick listener.
+     * @param strategy The strategy to run.
      */
-    public void startRepeatClicker(View view) {
-        Log.i(TAG, "Starting repeat strategy");
+    public void startStrategy(View view, Strategy strategy) {
+        Log.i(TAG, "Starting strategy");
         launchStrategyRunningView(true);
-        currentStrategy = new BasicStrategy(this, this.sharedPreferences);
+        currentStrategy = strategy;
         new Timer().schedule(
             new TimerTask() {
                 @Override
@@ -217,33 +222,6 @@ public class ClickerService extends AccessibilityService implements Constants {
             },
             1000L
         );
-    }
-
-    /**
-     * Called when the clicker's start dungeon button is clicked.
-     * Launches the farming legends dungeon strategy.
-     *
-     * @param view Not used but required by the onClick listener.
-     */
-    public void startDungeonStrategy(View view) {
-        Log.i(TAG, "Starting dungeon strategy");
-        launchStrategyRunningView(true);
-        currentStrategy = new DungeonFarmStrategy(this, this.sharedPreferences);
-        new Timer().schedule(
-            new TimerTask() {
-                @Override
-                public void run() {
-                    currentStrategy.run();
-                }
-            },
-            1000L
-        );
-    }
-
-    public void startEmptyStrategy(View view) {
-        Log.i(TAG, "Starting empty strategy");
-        launchStrategyRunningView(true);
-        currentStrategy = new EmptyStrategy(this, this.sharedPreferences);
     }
 
     public void updateTextField(final int fieldId, final String newText) {

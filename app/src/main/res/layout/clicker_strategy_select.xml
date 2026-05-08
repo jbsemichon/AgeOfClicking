@@ -10,12 +10,15 @@
         android:layout_height="match_parent"
         app:layout_constraintStart_toStartOf="parent">
 
+        <!--////////////////////////////////////////////-->
+        <!--////// First row-->
+        <!--////////////////////////////////////////////-->
+
         <Button
             android:id="@+id/backButton"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col1LeftMargin"
             android:text="@string/iconBackArrowUnicode" />
 
@@ -24,9 +27,7 @@
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginBottom="@dimen/marginBottom"
-            android:layout_marginStart="@dimen/gapBetweenButtons"
-            android:layout_toEndOf="@+id/backButton"
+            android:layout_marginStart="@dimen/col2LeftMargin"
             android:text="@string/iconRepeatEmoji" />
 
         <Button
@@ -34,20 +35,29 @@
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginBottom="@dimen/marginBottom"
-            android:layout_marginStart="@dimen/gapBetweenButtons"
-            android:layout_toEndOf="@+id/startRepeatStrategy"
+            android:layout_marginStart="@dimen/col3LeftMargin"
             android:text="@string/iconDungeonEmoji" />
+
+        <!--////////////////////////////////////////////-->
+        <!--////// Second row-->
+        <!--////////////////////////////////////////////-->
+
+        <Button
+            android:id="@+id/startAllSkillsStrategy"
+            android:layout_width="@dimen/buttonWidth"
+            android:layout_height="@dimen/buttonHeight"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="@dimen/col2LeftMargin"
+            android:text="@string/iconMapEmoji" />
 
         <Button
             android:id="@+id/testStrategyButton"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
-            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
-            android:layout_marginStart="@dimen/gapBetweenButtons"
-            android:layout_toEndOf="@+id/startDungeonStrategy"
-            android:layout_marginEnd="@dimen/gapBetweenButtons"
+            android:layout_marginStart="@dimen/col3LeftMargin"
             android:text="@string/iconConstructionEmoji" />
 
 

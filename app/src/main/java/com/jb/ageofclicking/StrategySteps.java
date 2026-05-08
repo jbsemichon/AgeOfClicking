@@ -31,6 +31,21 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     // Basic steps
     ////////////////////////////////////////////////////////////////////////
 
+    public void spawnFirstUnit() {
+        updateStepTextField("Spawning first unit");
+        tap(Coordinates.FIRST_UNIT_X, Coordinates.FIRST_UNIT_Y);
+    }
+
+    public void spawnSecondUnit() {
+        updateStepTextField("Spawning first unit");
+        tap(Coordinates.SECOND_UNIT_X, Coordinates.SECOND_UNIT_Y);
+    }
+
+    public void spawnThirdUnit() {
+        updateStepTextField("Spawning third unit");
+        tap(Coordinates.THIRD_UNIT_X, Coordinates.THIRD_UNIT_Y);
+    }
+
     public void clickToPreviousBattle() {
         updateStepTextField("Going to previous battle");
         tap(Coordinates.PREVIOUS_BATTLE_X, Coordinates.PREVIOUS_BATTLE_Y);

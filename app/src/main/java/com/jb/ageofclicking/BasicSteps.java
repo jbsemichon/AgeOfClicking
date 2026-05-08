@@ -17,6 +17,9 @@ public interface BasicSteps {
     // Basic steps
     ////////////////////////////////////////////////////////////////////////
 
+    void spawnFirstUnit();
+    void spawnSecondUnit();
+    void spawnThirdUnit();
     void clickToPreviousBattle();
     void clickToNextBattle();
     void clickFirstSkill();
