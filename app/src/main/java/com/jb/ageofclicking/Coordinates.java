@@ -2,6 +2,12 @@ package com.jb.ageofclicking;
 
 public interface Coordinates {
 
+    int ARBITRARY_SCREEN_POSITION_X = 200;
+    int ARBITRARY_SCREEN_POSITION_Y = 1300;
+
+    int TIMELINE_CONTINUE_BUTTON_X = 340;
+    int TIMELINE_CONTINUE_BUTTON_Y = 2000;
+
     int START_GAME_BUTTON_TOP_LEFT_X = 362;
     int START_GAME_BUTTON_TOP_LEFT_Y = 1637;
 
@@ -22,6 +28,9 @@ public interface Coordinates {
 
     int DUNGEONS_MENU_X = 120;
     int DUNGEONS_MENU_Y = 2250;
+
+    int BATTLE_MENU_X = 550;
+    int BATTLE_MENU_Y = 2250;
 
     int LEGENDS_DUNGEON_X = 916;
     int LEGENDS_DUNGEON_Y = 860;
@@ -60,6 +69,9 @@ public interface Coordinates {
 
     int NEXT_BATTLE_X = 836;
     int NEXT_BATTLE_Y = 1690;
+
+    int SKIP_TIMELINE_X = 760;
+    int SKIP_TIMELINE_Y = 1400;
 
     int WAVE_ANNOUNCEMENT_X = 648;
     int WAVE_ANNOUNCEMENT_Y = 580;

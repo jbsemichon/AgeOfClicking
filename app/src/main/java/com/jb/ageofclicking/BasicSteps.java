@@ -28,10 +28,12 @@ public interface BasicSteps {
     void spawnHero();
     void clickToHeroMenu();
     void clickToDungeonsMenu();
+    void clickToBattleMenu();
     void clickOnLegendsDungeon();
     void startDungeon();
     void beginGame();
     void endGame();
+    void skipTimeline();
 
     ////////////////////////////////////////////////////////////////////////
     // Compound steps
@@ -42,5 +44,6 @@ public interface BasicSteps {
     void detectGameEndFullScreen();
     void detectWaveCrest();
     void detectGameEndPixel();
+    void launchNewTimeline();
 
 }

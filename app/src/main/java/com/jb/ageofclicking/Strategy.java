@@ -64,6 +64,7 @@ public abstract class Strategy {
         else {
             Log.i(TAG, "Running prerequisites");
         }
+        while (isPaused) {}
         for (int i = 0; i < steps.length; i++) {
             try {
                 if (!isRunning) {

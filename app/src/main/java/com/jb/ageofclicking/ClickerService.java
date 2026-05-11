@@ -26,6 +26,7 @@ import com.jb.ageofclicking.Strategies.AllSkillsStrategy;
 import com.jb.ageofclicking.Strategies.BasicStrategy;
 import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
 import com.jb.ageofclicking.Strategies.EmptyStrategy;
+import com.jb.ageofclicking.Strategies.TimelineRushStrategy;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -131,6 +132,9 @@ public class ClickerService extends AccessibilityService implements Constants {
 
         Button startAllSkillsButton = overlay.findViewById(R.id.startAllSkillsStrategy);
         startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this, this.sharedPreferences)));
+
+        Button startTimelineRushButton = overlay.findViewById(R.id.startTimelineRushStrategy);
+        startTimelineRushButton.setOnClickListener((View view) -> startStrategy(view, new TimelineRushStrategy(this, this.sharedPreferences)));
 
         Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
         testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this, this.sharedPreferences)));

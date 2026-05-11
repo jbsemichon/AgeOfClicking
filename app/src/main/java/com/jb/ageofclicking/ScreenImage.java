@@ -23,6 +23,14 @@ public class ScreenImage implements Constants {
         this.image = image;
     }
 
+    /**
+     * Reads a pixel from the screen at the given location.
+     *
+     * @param x Pixel's x location
+     * @param y Pixel's y location
+     * @return The colour of the given pixel in hex format. Includes
+     * a leading '#' (hash) symbol.
+     */
     public synchronized String readPixel(int x, int y) {
         return String.format("#%06X", (0xFFFFFF & image.getPixel(x, y)));
     }

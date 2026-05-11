@@ -52,12 +52,25 @@
             android:text="@string/iconMapEmoji" />
 
         <Button
-            android:id="@+id/testStrategyButton"
+            android:id="@+id/startTimelineRushStrategy"
             android:layout_width="@dimen/buttonWidth"
             android:layout_height="@dimen/buttonHeight"
             android:layout_marginTop="@dimen/row2TopMargin"
             android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col3LeftMargin"
+            android:text="@string/iconRunningShoeEmoji" />
+
+        <!--////////////////////////////////////////////-->
+        <!--////// Third row-->
+        <!--////////////////////////////////////////////-->
+
+        <Button
+            android:id="@+id/testStrategyButton"
+            android:layout_width="@dimen/buttonWidth"
+            android:layout_height="@dimen/buttonHeight"
+            android:layout_marginTop="@dimen/row3TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginStart="@dimen/col2LeftMargin"
             android:text="@string/iconConstructionEmoji" />
 
 

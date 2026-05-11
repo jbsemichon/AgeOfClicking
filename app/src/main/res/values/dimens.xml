@@ -7,8 +7,8 @@
     <dimen name="marginBottom">8dp</dimen>
 
     <dimen name="row1TopMargin">8dp</dimen>
-    <dimen name="row2TopMargin">50dp</dimen>
-    <dimen name="row3TopMargin">85dp</dimen>
+    <dimen name="row2TopMargin">58dp</dimen>
+    <dimen name="row3TopMargin">108dp</dimen>
 
     <dimen name="col1LeftMargin">10dp</dimen>
     <dimen name="col2LeftMargin">130dp</dimen>

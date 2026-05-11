@@ -82,6 +82,11 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
     }
 
+    public void clickToBattleMenu() {
+        updateStepTextField("Navigating to battle menu");
+        tap(Coordinates.BATTLE_MENU_X, Coordinates.BATTLE_MENU_Y);
+    }
+
     public void clickToDungeonsMenu() {
         updateStepTextField("Going to dungeons menu");
         tapWithPause(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y, Constants.DELAY_BETWEEN_STEPS);
@@ -105,6 +110,11 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     public void endGame() {
         updateStepTextField("Clicking on end game button");
         tap(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y);
+    }
+
+    public void skipTimeline() {
+        updateStepTextField("Clicking to skip timeline");
+        tap(Coordinates.SKIP_TIMELINE_X, Coordinates.SKIP_TIMELINE_Y);
     }
 
     ////////////////////////////////////////////////////////////////////////
@@ -164,6 +174,18 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
     }
 
+    /**
+     * Clicks on the continue button when navigating to a new timeline.
+     * Taps in an arbitrary screen position to skip the animation before
+     * waiting for the continue button to appear and clicking on it.
+     */
+    public void launchNewTimeline() {
+        updateStepTextField("Launching new timeline");
+        tap(Coordinates.ARBITRARY_SCREEN_POSITION_X, Coordinates.ARBITRARY_SCREEN_POSITION_Y);
+        waitForColour(Coordinates.TIMELINE_CONTINUE_BUTTON_X, Coordinates.TIMELINE_CONTINUE_BUTTON_Y, Constants.BLUE_BUTTON_COLOUR);
+        tap(Coordinates.TIMELINE_CONTINUE_BUTTON_X, Coordinates.TIMELINE_CONTINUE_BUTTON_Y);
+    }
+
     ////////////////////////////////////////////////////////////////////////
     // Utilities
     ////////////////////////////////////////////////////////////////////////
@@ -178,14 +200,13 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * #000000 otherwise.
      */
     private String readPixelFromSharedStorage(String key) {
-        updateStepTextField("Reading pixel from shared storage");
         return sharedPreferences.getString(key, "#000000");
     }
 
     /**
      * Forces a new image to be read and blocks until a new one has been read.
      */
-    private void waitForNewImage() {
+    private void forceAndWaitForNewImage() {
         final long newTime = ClickerMediaProjection.forceImageRefresh();
         while (ClickerMediaProjection.getImageLastReadAt() == newTime) {
             pause(Constants.NEW_IMAGE_WAIT_DURATION);
@@ -206,14 +227,30 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) {
         Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
         updateStepTextField("Searching for a pixel");
-        waitForNewImage();
+        forceAndWaitForNewImage();
         int[] pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
-            waitForNewImage();
+            forceAndWaitForNewImage();
             pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         }
         Log.d(TAG, "Found pixel at: (" + pixelLocation[0] + ", " + pixelLocation[1] + ")");
         return pixelLocation;
+    }
+
+    /**
+     * Waits for the pixel at the given location to be the given colour.
+     * Will block until the pixel turns the given colour.
+     *
+     * @param xPos Pixel's x position
+     * @param yPos Pixel's y position
+     * @param colour Colour to wait for the pixel to be.
+     * @return True if the pixel turned the given colour. False otherwise.
+     */
+    private boolean waitForColour(final int xPos, final int yPos, final String colour) {
+        while(!ClickerMediaProjection.lastImage.readPixel(xPos, yPos).equals(colour)) {
+            forceAndWaitForNewImage();
+        }
+        return true;
     }
 
     ////////////////////////////////////////////////////////////////////////
