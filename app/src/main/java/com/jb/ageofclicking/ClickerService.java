@@ -28,6 +28,8 @@ import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
 import com.jb.ageofclicking.Strategies.EmptyStrategy;
 import com.jb.ageofclicking.Strategies.TimelineRushStrategy;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -134,7 +136,10 @@ public class ClickerService extends AccessibilityService implements Constants {
         startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this, this.sharedPreferences)));
 
         Button startTimelineRushButton = overlay.findViewById(R.id.startTimelineRushStrategy);
-        startTimelineRushButton.setOnClickListener((View view) -> startStrategy(view, new TimelineRushStrategy(this, this.sharedPreferences)));
+        startTimelineRushButton.setOnClickListener((View view) -> startStrategy(
+            view,
+            new TimelineRushStrategy(this, this.sharedPreferences, windowManager, this))
+        );
 
         Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
         testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this, this.sharedPreferences)));
@@ -229,11 +234,23 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void updateTextField(final int fieldId, final String newText) {
+        updateTextField(fieldId, newText, overlay);
+    }
+
+    public void updateTextField(final int fieldId, final String newText, @NotNull View view) {
         Log.i(TAG, "Updating field " + fieldId + " with text: " + newText);
-        overlay.post(() -> {
-            final TextView fieldValue = overlay.findViewById(fieldId);
+        view.post(() -> {
+            if (view == null) {
+                Log.e(TAG, "Trying to set field: " + fieldId + " with message: \"" + newText + "\" when overlay is null");
+                return;
+            }
+            final TextView fieldValue = view.findViewById(fieldId);
+
+            if (fieldValue == null) {
+                Log.e(TAG, "Trying to set field: " + fieldId + " with message: \"" + newText + "\" when field is null");
+                return;
+            }
             fieldValue.setText(newText);
         });
     }
-
 }

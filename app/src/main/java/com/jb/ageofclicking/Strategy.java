@@ -36,6 +36,7 @@ public abstract class Strategy {
     public void run() {
         updateStartTimeTextField();
         updateAverageExecutionTimeTextField(true);
+        preSetupHook();
         isRunning = true;
         executeSteps(this.setup);
         while (isRunning) {
@@ -54,6 +55,7 @@ public abstract class Strategy {
             totalExecutionTime += executionTime;
             executionCount++;
             updateAverageExecutionTimeTextField(false);
+            postExecutionHook();
         }
     }
 
@@ -131,5 +133,24 @@ public abstract class Strategy {
         float averageExecutionTime = totalExecutionTime / (executionCount * 1000);
         return ((float) Math.round(averageExecutionTime * 100)) / 100;
     }
+
+
+
+    ////////////////////////////////////////////////////////////////////////
+    // Hooks
+    // Can be used to carry out any activity needed such as updating
+    // a new overlay or performing clean-up tasks.
+    /////////////////////////////////////////////////////////////////////
+
+    /**
+     * Hook called right before the setup part of a strategy is
+     * executed.
+     */
+    public void preSetupHook() {}
+
+    /**
+     * Hook called after a run of the strategy has been executed.
+     */
+    public void postExecutionHook() {}
 
 }

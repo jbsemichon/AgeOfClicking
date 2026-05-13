@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@drawable/round_outline"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/trophyCountFieldCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:textColor="@color/black"
+            android:text="Number of trophies:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/trophyCountFieldValue"
+            android:layout_width="@dimen/defaultTextFieldWidth"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/trophyCountFieldCaption"
+            android:textColor="@color/black"
+            android:text="-">
+        </TextView>
+
+        <TextView
+            android:id="@+id/potionCountFieldCaption"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:textColor="@color/black"
+            android:text="Number of trophies:">
+        </TextView>
+
+        <TextView
+            android:id="@+id/potionCountFieldValue"
+            android:layout_width="@dimen/defaultTextFieldWidth"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginBottom="@dimen/marginBottom"
+            android:layout_marginStart="2dp"
+            android:layout_toEndOf="@id/potionCountFieldCaption"
+            android:textColor="@color/black"
+            android:text="-">
+        </TextView>
+
+    </RelativeLayout>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

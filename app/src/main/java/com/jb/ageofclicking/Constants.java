@@ -9,8 +9,7 @@ public interface Constants {
     long NEW_IMAGE_WAIT_DURATION = 200L;                        // Time to wait in between checks for new images
     long DUNGEON_START_DELAY = 1500L;                           // Delay after a dungeon's start button is pressed
 
-    int GAME_DURATION = 85;
-    int CLICKER_OVERLAY_HEIGHT_PX = 300;
+    int GAME_DURATION = 85;                                     // Time in seconds before all waves have spawned. May not be accurate for all timelines.
 
     int SCREEN_CAPTURE_REQUEST = 12345;
     long IMAGE_CHECK_INTERVAL = 1000L;                          // Delay to wait before reading the screen again for a new image
@@ -20,12 +19,16 @@ public interface Constants {
 
     String BLUE_BUTTON_COLOUR = "#00A3FF";                      // Colour of the continue button in regular battles
     String FAINT_BLUE_BUTTON_COLOUR = "#8CB7B5";                // Colour of the continue button in the race event
-    String CLOSE_BUTTON_COLOUR = "#F9585F";
-    String NORMAL_WAVE_COLOUR = "#42495C";
-    String FINAL_WAVE_COLOUR = "#D05353";
+    String CLOSE_BUTTON_COLOUR = "#F9585F";                     // Colour of the x button to close pop-ups
+    String NORMAL_WAVE_COLOUR = "#42495C";                      // Colour of the banner announcing the number of the current wave
+    String FINAL_WAVE_COLOUR = "#D05353";                       // Colour of the banner announcing the final wave
     String ITEM_UPGRADABLE_COLOUR = "#FF0000";
-    String ITEM_EQUIPPED_UPGRADABLE_COLOUR = "#29E228";
+    String ITEM_EQUIPPED_UPGRADABLE_COLOUR = "#29E228";         // Colour of items which are equipped but can be upgraded
     String ITEM_NON_EQUIPPED_UPGRADABLE_COLOUR = "#22FF00";
+
+    ////////////////////////////////////////////////////////////////////////
+    // Shared storage keys
+    ////////////////////////////////////////////////////////////////////////
 
     String SHARED_STORE_NAME = "com.jb.ageofclicking.PIXEL_STORE";
     String SHARED_STORAGE_PIXEL_KEY_END_GAME = "END_GAME_PIXEL";

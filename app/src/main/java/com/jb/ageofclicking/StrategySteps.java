@@ -5,6 +5,9 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.util.Log;
+import android.view.View;
+
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
 import java.util.Date;
@@ -332,6 +335,14 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
 
     public void updateStartTimeTextField(final String startTime) {
         this.clickerUI.updateTextField(R.id.startTimeValue, startTime);
+    }
+
+    public void updateTextField(final int fieldId, final String fieldValue) {
+        this.clickerUI.updateTextField(fieldId, fieldValue);
+    }
+
+    public void updateTextField(final int fieldId, final String fieldValue, @NotNull View view) {
+        this.clickerUI.updateTextField(fieldId, fieldValue, view);
     }
 
     ////////////////////////////////////////////////////////////////////////
