@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.util.Log;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -182,7 +183,10 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     public void launchNewTimeline() {
         updateStepTextField("Launching new timeline");
         tap(Coordinates.ARBITRARY_SCREEN_POSITION_X, Coordinates.ARBITRARY_SCREEN_POSITION_Y);
-        waitForColour(Coordinates.TIMELINE_CONTINUE_BUTTON_X, Coordinates.TIMELINE_CONTINUE_BUTTON_Y, Constants.BLUE_BUTTON_COLOUR);
+        waitForColours(
+            Coordinates.TIMELINE_CONTINUE_BUTTON_X, Coordinates.TIMELINE_CONTINUE_BUTTON_Y,
+            new String[] { Constants.BLUE_BUTTON_COLOUR, Constants.FAINT_BLUE_BUTTON_COLOUR }
+        );
         tap(Coordinates.TIMELINE_CONTINUE_BUTTON_X, Coordinates.TIMELINE_CONTINUE_BUTTON_Y);
     }
 
@@ -238,19 +242,25 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     }
 
     /**
-     * Waits for the pixel at the given location to be the given colour.
-     * Will block until the pixel turns the given colour.
+     * Waits for the pixel at the given location to one of the given colours.
+     * Will block until the pixel turns any of the given colours.
      *
      * @param xPos Pixel's x position
      * @param yPos Pixel's y position
-     * @param colour Colour to wait for the pixel to be.
-     * @return True if the pixel turned the given colour. False otherwise.
+     * @param colours Array of colours to look for
      */
-    private boolean waitForColour(final int xPos, final int yPos, final String colour) {
-        while(!ClickerMediaProjection.lastImage.readPixel(xPos, yPos).equals(colour)) {
+    private void waitForColours(final int xPos, final int yPos, final String[] colours) {
+        String pixelColour;
+        boolean matchFound = false;
+        do {
             forceAndWaitForNewImage();
+            pixelColour = ClickerMediaProjection.lastImage.readPixel(xPos, yPos);
+            for (String colour: colours) {
+                matchFound = matchFound || pixelColour.equals(colour);
+            }
+            Log.d(TAG, "When waiting for a colour we read: " + pixelColour);
         }
-        return true;
+        while(!matchFound);
     }
 
     ////////////////////////////////////////////////////////////////////////

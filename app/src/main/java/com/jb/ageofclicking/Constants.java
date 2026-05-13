@@ -18,7 +18,8 @@ public interface Constants {
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
 
-    String BLUE_BUTTON_COLOUR = "#00A3FF";
+    String BLUE_BUTTON_COLOUR = "#00A3FF";                      // Colour of the continue button in regular battles
+    String FAINT_BLUE_BUTTON_COLOUR = "#8CB7B5";                // Colour of the continue button in the race event
     String CLOSE_BUTTON_COLOUR = "#F9585F";
     String NORMAL_WAVE_COLOUR = "#42495C";
     String FINAL_WAVE_COLOUR = "#D05353";
