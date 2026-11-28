@@ -179,7 +179,9 @@ public class ClickerService extends AccessibilityService implements Constants {
      * @param view Not used but required by the onClick listener.
      */
     public void stopClicker(View view) {
-        currentStrategy.stop();
+        if (currentStrategy != null) {
+            currentStrategy.stop();
+        }
         if (overlay != null) {
             windowManager.removeView(overlay);
         }
@@ -199,6 +201,7 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     public void stopStrategy(View view) {
         currentStrategy.stop();
+        currentStrategy = null;
         launchStrategySelectionView(true);
     }
 

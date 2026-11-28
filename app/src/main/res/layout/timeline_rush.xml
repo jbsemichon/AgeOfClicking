@@ -39,7 +39,7 @@
             android:layout_marginBottom="@dimen/marginBottom"
             android:layout_marginStart="@dimen/col1LeftMargin"
             android:textColor="@color/black"
-            android:text="Number of trophies:">
+            android:text="Number of potions:">
         </TextView>
 
         <TextView

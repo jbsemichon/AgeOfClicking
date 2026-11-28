@@ -8,7 +8,7 @@ import android.graphics.Bitmap;
  * Utility class to handle common operations on Bitmap images
  * of the screen.
  * Thread safe so that an image will not be updated during
- * the reading of the previus image.
+ * the reading of the previous image.
  */
 public class ScreenImage implements Constants {
 

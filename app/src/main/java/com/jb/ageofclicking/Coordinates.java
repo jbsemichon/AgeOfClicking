@@ -2,8 +2,8 @@ package com.jb.ageofclicking;
 
 public interface Coordinates {
 
-    int ARBITRARY_SCREEN_POSITION_X = 200;
-    int ARBITRARY_SCREEN_POSITION_Y = 1300;
+    int ARBITRARY_SCREEN_POSITION_X = 850;
+    int ARBITRARY_SCREEN_POSITION_Y = 900;
 
     int TIMELINE_CONTINUE_BUTTON_X = 340;
     int TIMELINE_CONTINUE_BUTTON_Y = 2000;

@@ -5,11 +5,9 @@ import android.os.Build;
 import android.util.Log;
 
 import java.text.DateFormat;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
-import java.util.Locale;
 
 public abstract class Strategy {
 
@@ -29,6 +27,16 @@ public abstract class Strategy {
     public boolean isRunning = false;                               // True when the strategy is running. False otherwise
     protected boolean executingSteps = false;                       // True when a strategy is executing individual steps. False otherwise
 
+    /**
+     * The time the current strategy run started or was resumed
+     */
+    private long strategyRunStartTime = 0;
+
+    /**
+     * Sum of all execution times between the start of a run and any pauses
+     */
+    private long midRunExecutionPauseTotal = 0;
+
     protected Strategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
         this.strategySteps = new StrategySteps(gestureService, sharedPreferences);
     }
@@ -41,7 +49,7 @@ public abstract class Strategy {
         executeSteps(this.setup);
         while (isRunning) {
             updateStrategyCountTextField();
-            long currentTime = new Date().getTime();
+            strategyRunStartTime = new Date().getTime();
             executingSteps = true;
             try {
                 Thread.sleep(delayBetweenRuns * 1000L);
@@ -51,14 +59,22 @@ public abstract class Strategy {
             }
             executeSteps(this.strategy);
             executingSteps = false;
-            long executionTime = new Date().getTime() - currentTime;
+            long executionTime = new Date().getTime() - strategyRunStartTime + midRunExecutionPauseTotal;
             totalExecutionTime += executionTime;
             executionCount++;
+            midRunExecutionPauseTotal = 0;
             updateAverageExecutionTimeTextField(false);
             postExecutionHook();
         }
     }
 
+    /**
+     * Used to execute an array of given steps.
+     * Is used to execute the steps defined in the hooks
+     * as well as those defined by the strategy itself.
+     *
+     * @param steps Array of steps which are to be executed.
+     */
     private void executeSteps(CallableFunction[] steps) {
         if (executingSteps) {
             Log.i(TAG, "Executing strategy");
@@ -66,13 +82,13 @@ public abstract class Strategy {
         else {
             Log.i(TAG, "Running prerequisites");
         }
-        while (isPaused) {}
+        waitIfPaused();
         for (int i = 0; i < steps.length; i++) {
             try {
                 if (!isRunning) {
                     return;
                 }
-                while (isPaused) {}
+                waitIfPaused();
                 Log.i(TAG, "Executing step: " + i);
                 steps[i].runAction();
                 Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
@@ -83,14 +99,22 @@ public abstract class Strategy {
         }
     }
 
+    private void waitIfPaused() {
+        while (isPaused) {}
+    }
+
     public void pause() {
         Log.i(TAG, "Paused strategy");
         isPaused = true;
+        if (executingSteps) {
+            midRunExecutionPauseTotal += new Date().getTime() - strategyRunStartTime;
+        }
     }
 
     public void resume() {
         Log.i(TAG, "Resuming strategy");
         isPaused = false;
+        strategyRunStartTime = new Date().getTime();
     }
 
     public void updateStrategyCountTextField() {
@@ -133,8 +157,6 @@ public abstract class Strategy {
         float averageExecutionTime = totalExecutionTime / (executionCount * 1000);
         return ((float) Math.round(averageExecutionTime * 100)) / 100;
     }
-
-
 
     ////////////////////////////////////////////////////////////////////////
     // Hooks
