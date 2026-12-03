@@ -4,6 +4,8 @@ import android.content.SharedPreferences;
 import android.os.Build;
 import android.util.Log;
 
+import com.jb.ageofclicking.exceptions.StrategyStoppedException;
+
 import java.text.DateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -23,9 +25,8 @@ public abstract class Strategy {
 
     protected final BasicSteps strategySteps;
 
-    public boolean isPaused = false;
-    public boolean isRunning = false;                               // True when the strategy is running. False otherwise
     protected boolean executingSteps = false;                       // True when a strategy is executing individual steps. False otherwise
+    protected StrategyState state = new StrategyState();
 
     /**
      * The time the current strategy run started or was resumed
@@ -38,26 +39,38 @@ public abstract class Strategy {
     private long midRunExecutionPauseTotal = 0;
 
     protected Strategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        this.strategySteps = new StrategySteps(gestureService, sharedPreferences);
+        this.strategySteps = new StrategySteps(gestureService, sharedPreferences, state);
     }
 
     public void run() {
+        // Immediately return if the strategy was cancelled
+        if (!state.start()) {
+            return;
+        }
+
         updateStartTimeTextField();
         updateAverageExecutionTimeTextField(true);
         preSetupHook();
-        isRunning = true;
-        executeSteps(this.setup);
-        while (isRunning) {
+        try {
+            executeSteps(this.setup);
+        }
+        catch (StrategyStoppedException e) {
+            return;
+        }
+        while (!state.isStopped()) {
             updateStrategyCountTextField();
             strategyRunStartTime = new Date().getTime();
             executingSteps = true;
             try {
                 Thread.sleep(delayBetweenRuns * 1000L);
+                executeSteps(this.strategy);
             }
-            catch(Exception e) {
+            catch (StrategyStoppedException e) {
+                break;
+            }
+            catch (Exception e) {
                 Log.e(TAG, "Error when waiting before executing strategy");
             }
-            executeSteps(this.strategy);
             executingSteps = false;
             long executionTime = new Date().getTime() - strategyRunStartTime + midRunExecutionPauseTotal;
             totalExecutionTime += executionTime;
@@ -75,37 +88,39 @@ public abstract class Strategy {
      *
      * @param steps Array of steps which are to be executed.
      */
-    private void executeSteps(CallableFunction[] steps) {
+    private void executeSteps(CallableFunction[] steps) throws StrategyStoppedException {
         if (executingSteps) {
             Log.i(TAG, "Executing strategy");
         }
         else {
-            Log.i(TAG, "Running prerequisites");
+            Log.i(TAG, "Running hooks");
         }
-        waitIfPaused();
+        state.checkIfStopped();
         for (int i = 0; i < steps.length; i++) {
             try {
-                if (!isRunning) {
-                    return;
-                }
-                waitIfPaused();
+                state.checkIfStopped();
+                state.waitIfPaused();
                 Log.i(TAG, "Executing step: " + i);
                 steps[i].runAction();
                 Thread.sleep(Constants.DELAY_BETWEEN_STEPS);
+            }
+            catch (StrategyStoppedException e) {
+                throw e;
             }
             catch (Exception e) {
                 Log.i(TAG, "Error executing step: " + i, e);
             }
         }
+        state.checkIfStopped();
     }
 
-    private void waitIfPaused() {
-        while (isPaused) {}
+    public boolean isPaused() {
+        return state.isPaused();
     }
 
     public void pause() {
         Log.i(TAG, "Paused strategy");
-        isPaused = true;
+        state.pause();
         if (executingSteps) {
             midRunExecutionPauseTotal += new Date().getTime() - strategyRunStartTime;
         }
@@ -113,7 +128,7 @@ public abstract class Strategy {
 
     public void resume() {
         Log.i(TAG, "Resuming strategy");
-        isPaused = false;
+        state.resume();
         strategyRunStartTime = new Date().getTime();
     }
 
@@ -140,7 +155,7 @@ public abstract class Strategy {
     }
 
     public void stop() {
-        this.isRunning = false;
+        state.stop();
     }
 
     public void reset() {

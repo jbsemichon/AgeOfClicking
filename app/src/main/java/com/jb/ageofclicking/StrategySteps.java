@@ -1,18 +1,16 @@
 package com.jb.ageofclicking;
 
 import android.accessibilityservice.GestureDescription;
-import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.util.Log;
 import android.view.View;
 
+import com.jb.ageofclicking.exceptions.StrategyStoppedException;
+
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Arrays;
 import java.util.Date;
-import java.util.Timer;
-import java.util.TimerTask;
 
 public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
 
@@ -21,14 +19,17 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     private final ClickerService gestureService;
     private final SharedPreferences sharedPreferences;
 
+    private final StrategyState state;
+
     // TODO The idea is we'll eventually split the gesture controls from the UI controls since it feels weird logically that the UI is
     // tied to the gesture service. Therefore, we're baking this in from the start to make it easier later.
     private final ClickerService clickerUI;
 
-    public StrategySteps(ClickerService gestureService, SharedPreferences sharedPreferences) {
+    public StrategySteps(ClickerService gestureService, SharedPreferences sharedPreferences, StrategyState state) {
         this.gestureService = gestureService;
         this.clickerUI = gestureService;
         this.sharedPreferences = sharedPreferences;
+        this.state = state;
     }
 
     ////////////////////////////////////////////////////////////////////////
@@ -80,7 +81,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         tap(Coordinates.SPAWN_HERO_X, Coordinates.SPAWN_HERO_Y);
     }
 
-    public void clickToHeroMenu() {
+    public void clickToHeroMenu() throws StrategyStoppedException {
         updateStepTextField("Navigating to hero menu");
         tapWithPause(Coordinates.UPGRADES_MENU_X, Coordinates.UPGRADES_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
         tapWithPause(Coordinates.HERO_MENU_X, Coordinates.HERO_MENU_Y, Constants.ITEM_UPGRADE_PAUSE);
@@ -91,7 +92,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         tap(Coordinates.BATTLE_MENU_X, Coordinates.BATTLE_MENU_Y);
     }
 
-    public void clickToDungeonsMenu() {
+    public void clickToDungeonsMenu() throws StrategyStoppedException {
         updateStepTextField("Going to dungeons menu");
         tapWithPause(Coordinates.DUNGEONS_MENU_X, Coordinates.DUNGEONS_MENU_Y, Constants.DELAY_BETWEEN_STEPS);
     }
@@ -101,7 +102,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         tap(Coordinates.LEGENDS_DUNGEON_X, Coordinates.LEGENDS_DUNGEON_Y);
     }
 
-    public void startDungeon() {
+    public void startDungeon() throws StrategyStoppedException  {
         updateStepTextField("Starting dungeon");
         tapWithPause(Coordinates.START_DUNGEON_BUTTON_X, Coordinates.START_DUNGEON_BUTTON_Y, Constants.DUNGEON_START_DELAY);
     }
@@ -130,7 +131,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * end game button in the subsequent pop-up regardless of how many reward types
      * have been gained.
      */
-    public void leaveBattle() {
+    public void leaveBattle() throws StrategyStoppedException {
         updateStepTextField("Leaving battle");
         tapWithPause(Coordinates.LEAVE_GAME_BUTTON_X, Coordinates.LEAVE_GAME_BUTTON_Y, 400L);
         final int[] confirmationLocation = findFirstPixelOfColourWithinArea(BLUE_BUTTON_COLOUR, 410, 50, 1290, 50);
@@ -141,9 +142,11 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * Reads the screen to detect the red colour of the final wave announcement.
      * Will only return when it detects the third wave has started.
      */
-    public void detectFinalWave() {
+    public void detectFinalWave() throws StrategyStoppedException {
         updateStepTextField("Detecting final wave");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR));
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR) && state.checkIfStopped()) {
+            state.waitIfPaused();
+        }
     }
 
     /**
@@ -151,7 +154,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * and the final menu is visible.
      * Will not return until the close button is found.
      */
-    public void detectGameEndFullScreen() {
+    public void detectGameEndFullScreen() throws StrategyStoppedException {
         updateStepTextField("Detecting end game button");
         int[] pixelLocation = findFirstPixelOfColourWithinArea(CLOSE_BUTTON_COLOUR, 400, 200, 1600, 300);
         Log.i(TAG, "Close button found at " + pixelLocation[0] + ", " + pixelLocation[1]);
@@ -161,11 +164,13 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     /**
      * Creates a light gate at a set position and waits for it to be broken
      */
-    public void detectWaveCrest() {
+    public void detectWaveCrest() throws StrategyStoppedException {
         updateStepTextField("Detecting wave crest");
         final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
         Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
-        while(!waveGate.isGateBroken());
+        while (!waveGate.isGateBroken() && state.checkIfStopped()) {
+            state.waitIfPaused();
+        }
         Log.d(TAG, "Light gate broken");
     }
 
@@ -173,9 +178,11 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * Uses the media projection to detect when the game has ended.
      * Will only return when it detects the game has ended.
      */
-    public void detectGameEndPixel() {
+    public void detectGameEndPixel() throws StrategyStoppedException {
         updateStepTextField("Detecting the end game pixel");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR));
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR) && state.checkIfStopped()) {
+            state.waitIfPaused();
+        }
     }
 
     /**
@@ -183,7 +190,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * Taps in an arbitrary screen position to skip the animation before
      * waiting for the continue button to appear and clicking on it.
      */
-    public void launchNewTimeline() {
+    public void launchNewTimeline() throws StrategyStoppedException {
         updateStepTextField("Launching new timeline");
         tap(Coordinates.ARBITRARY_SCREEN_POSITION_X, Coordinates.ARBITRARY_SCREEN_POSITION_Y);
         waitForColours(
@@ -212,11 +219,14 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
 
     /**
      * Forces a new image to be read and blocks until a new one has been read.
+     *
+     * @throws StrategyStoppedException Thrown if the strategy is stopped
+     * whilst waiting for the new image.
      */
-    private void forceAndWaitForNewImage() {
+    private void forceAndWaitForNewImage() throws StrategyStoppedException {
         final long newTime = ClickerMediaProjection.forceImageRefresh();
         while (ClickerMediaProjection.getImageLastReadAt() == newTime) {
-            pause(Constants.NEW_IMAGE_WAIT_DURATION);
+            timedWait(Constants.NEW_IMAGE_WAIT_DURATION);
         }
     }
 
@@ -229,30 +239,35 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * @param startY Y corner of the top left corner of the box to search for pixel in
      * @param rangeX Width of the bounding box to search for the pixel in
      * @param rangeY Height of the bounding box to search for the pixel in
+     *
+     * @throws StrategyStoppedException Thrown if the strategy is stopped whilst paused.
+     *
      * @return The location of the first pixel of the given colour.
      */
-    private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) {
+    private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) throws StrategyStoppedException {
         Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
         updateStepTextField("Searching for a pixel");
-        forceAndWaitForNewImage();
-        int[] pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
-        while (pixelLocation[0] == -1 && pixelLocation[1] == -1) {
+        int[] pixelLocation;
+        do {
             forceAndWaitForNewImage();
             pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
         }
+        while (pixelLocation[0] == -1 && pixelLocation[1] == -1);
         Log.d(TAG, "Found pixel at: (" + pixelLocation[0] + ", " + pixelLocation[1] + ")");
         return pixelLocation;
     }
 
     /**
-     * Waits for the pixel at the given location to one of the given colours.
+     * Waits for the pixel at the given location to be one of the given colours.
      * Will block until the pixel turns any of the given colours.
      *
      * @param xPos Pixel's x position
      * @param yPos Pixel's y position
      * @param colours Array of colours to look for
+     *
+     * @throws StrategyStoppedException Thrown if the strategy is stopped whilst paused.
      */
-    private void waitForColours(final int xPos, final int yPos, final String[] colours) {
+    private void waitForColours(final int xPos, final int yPos, final String[] colours) throws StrategyStoppedException {
         String pixelColour;
         boolean matchFound = false;
         do {
@@ -276,25 +291,31 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * @param x Coordinate to click
      * @param y Coordinate to click
      * @param pauseDuration To wait after the tap has executed.
+     * @throws StrategyStoppedException Thrown if the strategy is stopped during
+     * the wait
      */
-    private void tapWithPause(int x, int y, long pauseDuration) {
+    private void tapWithPause(int x, int y, long pauseDuration) throws StrategyStoppedException {
         tap(x, y);
-        pause(pauseDuration);
+        timedWait(pauseDuration);
     }
 
-    private void swipeWithPause(int startX, int startY, int endX, int endY, long pauseDuration) {
+    private void swipeWithPause(int startX, int startY, int endX, int endY, long pauseDuration) throws StrategyStoppedException {
         swipe(startX, startY, endX, endY);
-        pause(pauseDuration);
+        timedWait(pauseDuration);
     }
 
     /**
-     * Pauses the main thread for the given duration
+     * Waits the given duration before returning.
      *
-     * @param duration Duration to pause for in milliseconds
+     * @param duration Duration to wait for in milliseconds.
+     * @throws StrategyStoppedException Thrown if the strategy is stopped during
+     * the wait
      */
-    private void pause(long duration) {
+    private void timedWait(long duration) throws StrategyStoppedException {
         long currentTime = new Date().getTime();
-        while ((new Date().getTime() - currentTime) < duration);
+        while ((new Date().getTime() - currentTime) < duration && state.checkIfStopped()) {
+            state.waitIfPaused();
+        }
     }
 
     private void tap(final float x, final float y) {

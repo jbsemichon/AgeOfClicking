@@ -206,7 +206,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void pauseStrategy(View view) {
-        if (currentStrategy.isPaused) {
+        if (currentStrategy.isPaused()) {
             currentStrategy.resume();
         }
         else {
@@ -229,7 +229,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             new TimerTask() {
                 @Override
                 public void run() {
-                    currentStrategy.run();
+                    strategy.run();
                 }
             },
             1000L

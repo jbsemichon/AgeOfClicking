@@ -1,7 +1,8 @@
 package com.jb.ageofclicking;
 
-import android.util.Log;
 import android.view.View;
+
+import com.jb.ageofclicking.exceptions.StrategyStoppedException;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -31,11 +32,11 @@ public interface BasicSteps {
     void clickSecondSkill();
     void clickThirdSkill();
     void spawnHero();
-    void clickToHeroMenu();
-    void clickToDungeonsMenu();
+    void clickToHeroMenu() throws StrategyStoppedException;
+    void clickToDungeonsMenu() throws StrategyStoppedException;
     void clickToBattleMenu();
     void clickOnLegendsDungeon();
-    void startDungeon();
+    void startDungeon() throws StrategyStoppedException;
     void beginGame();
     void endGame();
     void skipTimeline();
@@ -44,11 +45,11 @@ public interface BasicSteps {
     // Compound steps
     ////////////////////////////////////////////////////////////////////////
 
-    void leaveBattle();
-    void detectFinalWave();
-    void detectGameEndFullScreen();
-    void detectWaveCrest();
-    void detectGameEndPixel();
-    void launchNewTimeline();
+    void leaveBattle() throws StrategyStoppedException;
+    void detectFinalWave() throws StrategyStoppedException;
+    void detectGameEndFullScreen() throws StrategyStoppedException;
+    void detectWaveCrest() throws StrategyStoppedException;
+    void detectGameEndPixel() throws StrategyStoppedException;
+    void launchNewTimeline() throws StrategyStoppedException;
 
 }
