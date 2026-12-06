@@ -98,7 +98,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);
             Notification clickerNotification = new NotificationCompat.Builder(getApplicationContext(), CLICKER_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle("Age of Clicking")
                 .setContentText("Auto clicker in progress")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)

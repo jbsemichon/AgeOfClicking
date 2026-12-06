@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status bar icon: white shield with the sword cut out. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="340"
+    android:viewportHeight="340"
+    android:tint="?attr/colorControlNormal">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M170.00,17.36C223.00,47.04 265.40,53.40 297.20,51.28C301.44,163.64 269.64,259.04 170.00,322.64C70.36,259.04 38.56,163.64 42.80,51.28C74.60,53.40 117.00,47.04 170.00,17.36Z M162.00,55.86 A16,16 0 1 1 178.00,55.86 L178.00,86.00L220.00,86.00L220.00,106.00L186.00,106.00L186.00,214.00L170.00,240.00L154.00,214.00L154.00,106.00L120.00,106.00L120.00,86.00L162.00,86.00Z" />
+</vector>

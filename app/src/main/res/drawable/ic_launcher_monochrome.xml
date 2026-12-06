@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Single-colour shield and sword, used for themed (monochrome) launcher icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="600"
+    android:viewportHeight="600">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M300.00,147.36C353.00,177.04 395.40,183.40 427.20,181.28C431.44,293.64 399.64,389.04 300.00,452.64C200.36,389.04 168.56,293.64 172.80,181.28C204.60,183.40 247.00,177.04 300.00,147.36Z M292.00,185.86 A16,16 0 1 1 308.00,185.86 L308.00,216.00L350.00,216.00L350.00,236.00L316.00,236.00L316.00,344.00L300.00,370.00L284.00,344.00L284.00,236.00L250.00,236.00L250.00,216.00L292.00,216.00Z" />
+</vector>

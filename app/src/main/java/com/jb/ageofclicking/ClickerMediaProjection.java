@@ -79,7 +79,7 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 
     private Notification createNotification() {
         return new NotificationCompat.Builder(getApplicationContext(), MEDIA_PROJECTION_CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_media_play)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Age of Clicking")
             .setContentText("Screen Recording Active")
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
