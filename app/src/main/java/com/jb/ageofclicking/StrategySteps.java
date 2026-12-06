@@ -144,8 +144,8 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     public void detectFinalWave() throws StrategyStoppedException {
         updateStepTextField("Detecting final wave");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR) && state.checkIfStopped()) {
-            state.waitIfPaused();
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR)) {
+            waitBeforeNextCheck();
         }
     }
 
@@ -168,8 +168,8 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         updateStepTextField("Detecting wave crest");
         final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
         Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
-        while (!waveGate.isGateBroken() && state.checkIfStopped()) {
-            state.waitIfPaused();
+        while (!waveGate.isGateBroken()) {
+            waitBeforeNextCheck();
         }
         Log.d(TAG, "Light gate broken");
     }
@@ -180,8 +180,8 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     public void detectGameEndPixel() throws StrategyStoppedException {
         updateStepTextField("Detecting the end game pixel");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR) && state.checkIfStopped()) {
-            state.waitIfPaused();
+        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR)) {
+            waitBeforeNextCheck();
         }
     }
 
@@ -281,6 +281,16 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         while(!matchFound);
     }
 
+    public void waitBeforeNextCheck() throws StrategyStoppedException {
+        try {
+            Thread.sleep(CHECK_INTERVAL);
+        }
+        catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        state.waitIfPaused();
+    }
+
     ////////////////////////////////////////////////////////////////////////
     // Gesture controls
     ////////////////////////////////////////////////////////////////////////
@@ -313,8 +323,8 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     private void timedWait(long duration) throws StrategyStoppedException {
         long currentTime = new Date().getTime();
-        while ((new Date().getTime() - currentTime) < duration && state.checkIfStopped()) {
-            state.waitIfPaused();
+        while ((new Date().getTime() - currentTime) < duration) {
+            waitBeforeNextCheck();
         }
     }
 

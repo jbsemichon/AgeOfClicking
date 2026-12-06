@@ -13,6 +13,7 @@ public interface Constants {
 
     int SCREEN_CAPTURE_REQUEST = 12345;
     long IMAGE_CHECK_INTERVAL = 1000L;                          // Delay to wait before reading the screen again for a new image
+    long CHECK_INTERVAL = 25L;                                  // Delay to wait in busy wait loops
 
     String CLICKER_CHANNEL_ID = "1";
     String MEDIA_PROJECTION_CHANNEL_ID = "2";
