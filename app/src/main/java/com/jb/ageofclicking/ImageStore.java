@@ -1,23 +1,18 @@
 package com.jb.ageofclicking;
 
 import lombok.Getter;
+import lombok.Setter;
 
 public class ImageStore {
 
     @Getter
     private final static ImageStore instance = new ImageStore();
 
-    private ScreenImage image;
+    @Getter
+    @Setter
+    private volatile ScreenImage image;
 
     private ImageStore() {
-    }
-
-    public synchronized void setImage(ScreenImage newImage) {
-        this.image = newImage;
-    }
-
-    public synchronized ScreenImage getImage() {
-        return this.image;
     }
 
 }
