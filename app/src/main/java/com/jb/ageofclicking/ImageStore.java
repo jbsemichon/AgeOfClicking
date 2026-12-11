@@ -1,9 +1,6 @@
 package com.jb.ageofclicking;
 
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.Singular;
 
 public class ImageStore {
 

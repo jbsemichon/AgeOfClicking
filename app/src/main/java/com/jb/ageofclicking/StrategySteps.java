@@ -208,14 +208,21 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      * checking every <code>NEW_IMAGE_WAIT_DURATION</code>. Gives up after
      * <code>MAX_IMAGE_WAIT_TIME</code> to avoid blocking forever when the screen is
      * stationary and no new frame is being produced.
+     * If the store holds no image yet, waits for the first one instead (see
+     * {@link #waitForFirstImage()}). In that case the store may still be empty
+     * on return, so callers must check for <code>null</code>.
      *
      * @throws StrategyStoppedException Thrown if the strategy is stopped
      * whilst waiting for the new image.
      */
     private void waitForNewImage() throws StrategyStoppedException {
         final ScreenImage lastImage = imageStore.getImage();
+        if (lastImage == null) {
+            waitForFirstImage();
+            return;
+        }
         final long startTime = new Date().getTime();
-        while (imageStore.getImage().getReadAt() == lastImage.getReadAt()) {
+        while (imageStore.getImage() == lastImage) {
             timedWait(Constants.NEW_IMAGE_WAIT_DURATION);
 
             // Force return in case the max wait time has been exceeded
