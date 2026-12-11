@@ -1,7 +1,5 @@
 package com.jb.ageofclicking.Strategies;
 
-import android.content.SharedPreferences;
-
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.Strategy;
@@ -14,8 +12,8 @@ import com.jb.ageofclicking.Strategy;
  */
 public class AutoDetectFinalWaveStrategy extends Strategy {
 
-    public AutoDetectFinalWaveStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        super(gestureService, sharedPreferences);
+    public AutoDetectFinalWaveStrategy(ClickerService gestureService) {
+        super(gestureService);
         this.delayBetweenRuns = 5;
 
         this.setup = new CallableFunction[] {

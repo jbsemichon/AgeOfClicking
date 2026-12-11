@@ -6,7 +6,6 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.PixelFormat;
 import android.hardware.display.DisplayManager;
@@ -27,20 +26,17 @@ import androidx.core.app.NotificationCompat;
 
 import java.nio.ByteBuffer;
 import java.util.Date;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Handles all the operations related to recording, capturing and storing the
  * screen.
  */
-public class ClickerMediaProjection extends Service implements Constants, Coordinates {
-
-    public static final ScreenImage lastImage = new ScreenImage();
+public class ClickerMediaProjectionService extends Service implements Constants, Coordinates {
 
     private static final String TAG = "MEDIA_PROJECTION";
 
     private static final int NOTIFICATION_ID = 123;
-
-    private static long imageLastReadAt = new Date().getTime();
 
     private MediaProjection mediaProjection;
     private MediaProjectionManager mediaProjectionManager;
@@ -50,6 +46,8 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 
     private MediaProjection.Callback mediaProjectionCallback;
 
+    private ImageStore imageStore = ImageStore.getInstance();
+
     @Override
     public void onCreate() {
         super.onCreate();
@@ -57,7 +55,6 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         createNotificationChannel();
         startForeground(NOTIFICATION_ID, createNotification());
 
-        // Define your MediaProjection.Callback
         mediaProjectionCallback = new MediaProjection.Callback() {
             @Override
             public void onStop() {
@@ -125,17 +122,10 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
 
     private synchronized void onImageAvailable(ImageReader reader) {
         Image image = reader.acquireLatestImage();
-        long currentTime = new Date().getTime();
         if (image == null) {
             Log.i(TAG, "Couldn't read image");
             return;
         }
-        if ((currentTime - imageLastReadAt) < IMAGE_CHECK_INTERVAL) {
-            image.close();
-            return;
-        }
-
-        imageLastReadAt = currentTime;
 
         // Convert to full‐screen Bitmap
         Image.Plane plane = image.getPlanes()[0];
@@ -152,25 +142,7 @@ public class ClickerMediaProjection extends Service implements Constants, Coordi
         fullBmp.copyPixelsFromBuffer(buffer);
         image.close();
 
-        ClickerMediaProjection.lastImage.setImage(fullBmp);
-        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_END_GAME, END_GAME_BUTTON_X, END_GAME_BUTTON_Y);
-        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT, WAVE_ANNOUNCEMENT_X, WAVE_ANNOUNCEMENT_Y);
-//        ClickerMediaProjection.lastImage.readAndSavePixel(getApplicationContext(), SHARED_STORAGE_PIXEL_KEY_ITEM_UPGRADE_BUTTON, ITEM_UPGRADE_BUTTON_X, ITEM_UPGRADE_BUTTON_Y);
-    }
-
-    /**
-     * Resets the last time an image was read to force the image to be
-     * refreshed next time it is available.
-     *
-     * @return The current time in milliseconds. Can be used to check whether
-     * a newer image has been read.
-     */
-    public static synchronized long forceImageRefresh() {
-        return ClickerMediaProjection.imageLastReadAt = new Date().getTime();
-    }
-
-    public static synchronized long getImageLastReadAt() {
-        return ClickerMediaProjection.imageLastReadAt;
+        imageStore.setImage(new ScreenImage(fullBmp));
     }
 
     private void stopProjection() {

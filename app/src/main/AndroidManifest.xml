@@ -46,7 +46,7 @@
         </service>
 
         <service
-            android:name=".ClickerMediaProjection"
+            android:name=".ClickerMediaProjectionService"
             android:exported="false"
             android:stopWithTask="true"
             android:foregroundServiceType="mediaProjection">

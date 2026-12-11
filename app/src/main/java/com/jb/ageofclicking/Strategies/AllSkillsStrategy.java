@@ -1,7 +1,5 @@
 package com.jb.ageofclicking.Strategies;
 
-import android.content.SharedPreferences;
-
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.Strategy;
@@ -14,8 +12,8 @@ import com.jb.ageofclicking.Strategy;
  */
 public class AllSkillsStrategy extends Strategy {
 
-    public AllSkillsStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        super(gestureService, sharedPreferences);
+    public AllSkillsStrategy(ClickerService gestureService) {
+        super(gestureService);
         this.delayBetweenRuns = 1;
 
         this.setup = new CallableFunction[] {

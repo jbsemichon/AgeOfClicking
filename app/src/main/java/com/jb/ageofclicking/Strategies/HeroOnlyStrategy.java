@@ -1,7 +1,5 @@
 package com.jb.ageofclicking.Strategies;
 
-import android.content.SharedPreferences;
-
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.Strategy;
@@ -12,8 +10,8 @@ import com.jb.ageofclicking.Strategy;
  */
 public class HeroOnlyStrategy extends Strategy {
 
-    public HeroOnlyStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        super(gestureService, sharedPreferences);
+    public HeroOnlyStrategy(ClickerService gestureService) {
+        super(gestureService);
 
         this.strategy = new CallableFunction[] {
             this.strategySteps::beginGame,

@@ -1,18 +1,15 @@
 package com.jb.ageofclicking;
 
-import android.content.Context;
-import android.content.SharedPreferences;
-import android.graphics.Bitmap;
 import android.util.Log;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import lombok.NonNull;
 
 /**
  * Acts as a light gate to detect change in a given column of pixels.
  */
 public class LightGate implements Constants {
+
+    private final ImageStore imageStore = ImageStore.getInstance();
 
     public static final String TAG = "LIGHT_GATE";
 
@@ -30,11 +27,11 @@ public class LightGate implements Constants {
      * @param y Coordinate of the top left of the light gate
      * @param gateHeight Height of the light gate in pixels
      */
-    public LightGate(int x, int y, int gateHeight) {
+    public LightGate(int x, int y, int gateHeight, @NonNull ScreenImage initialImage) {
         this.topLeftX = x;
         this.topLeftY = y;
         this.gateHeight = gateHeight;
-        this.initialPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
+        this.initialPixelValues = initialImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
     }
 
     /**
@@ -45,7 +42,8 @@ public class LightGate implements Constants {
      * @return True if the light gate has been broken. False otherwise.
      */
     public boolean isGateBroken() {
-        final String[] currentPixelValues = ClickerMediaProjection.lastImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
+        final ScreenImage lastReadImage = imageStore.getImage();
+        final String[] currentPixelValues = lastReadImage.readPixelColumn(this.topLeftX, this.topLeftY, this.gateHeight);
         for (int i = 0; i < this.gateHeight; i++) {
             if (!this.initialPixelValues[i].equals(currentPixelValues[i])) {
                 Log.d(TAG, "Light gate was broken at pixel (" + this.topLeftX + ", " + (this.topLeftY + i) + ")");

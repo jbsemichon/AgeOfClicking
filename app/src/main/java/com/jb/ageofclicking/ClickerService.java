@@ -63,7 +63,6 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     private View overlay;
     private WindowManager windowManager;
-    private SharedPreferences sharedPreferences;
     private Strategy currentStrategy;
 
     @Override
@@ -84,7 +83,6 @@ public class ClickerService extends AccessibilityService implements Constants {
     public void onCreate() {
         super.onCreate();
         Log.i(TAG, "Creating clicker service");
-        this.sharedPreferences = getApplicationContext().getSharedPreferences(SHARED_STORE_NAME, Context.MODE_PRIVATE);
         launchStrategySelectionView(false);
     }
 
@@ -127,22 +125,22 @@ public class ClickerService extends AccessibilityService implements Constants {
         backButton.setOnClickListener(this::stopClicker);
 
         Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
-        repeatStrategyButton.setOnClickListener((View view) -> startStrategy(view, new BasicStrategy(this, this.sharedPreferences)));
+        repeatStrategyButton.setOnClickListener((View view) -> startStrategy(view, new BasicStrategy(this)));
 
         Button startClickerButton = overlay.findViewById(R.id.startDungeonStrategy);
-        startClickerButton.setOnClickListener((View view) -> startStrategy(view, new DungeonFarmStrategy(this, this.sharedPreferences)));
+        startClickerButton.setOnClickListener((View view) -> startStrategy(view, new DungeonFarmStrategy(this)));
 
         Button startAllSkillsButton = overlay.findViewById(R.id.startAllSkillsStrategy);
-        startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this, this.sharedPreferences)));
+        startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this)));
 
         Button startTimelineRushButton = overlay.findViewById(R.id.startTimelineRushStrategy);
         startTimelineRushButton.setOnClickListener((View view) -> startStrategy(
             view,
-            new TimelineRushStrategy(this, this.sharedPreferences, windowManager, this))
+            new TimelineRushStrategy(this, windowManager, this))
         );
 
         Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
-        testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this, this.sharedPreferences)));
+        testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this)));
 
         if (addView) {
             windowManager.addView(overlay, clickerStrategySelectViewParams);

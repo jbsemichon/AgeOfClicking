@@ -1,14 +1,12 @@
 package com.jb.ageofclicking.Strategies;
 
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.Button;
 
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
@@ -42,8 +40,8 @@ public class TimelineRushStrategy extends Strategy {
     private final WindowManager windowManager;
     private final Context clickerContext;
 
-    public TimelineRushStrategy(ClickerService gestureService, SharedPreferences sharedPreferences, WindowManager windowManager, Context clickerContext) {
-        super(gestureService, sharedPreferences);
+    public TimelineRushStrategy(ClickerService gestureService, WindowManager windowManager, Context clickerContext) {
+        super(gestureService);
         this.windowManager = windowManager;
         this.clickerContext = clickerContext;
         this.strategy = new CallableFunction[] {

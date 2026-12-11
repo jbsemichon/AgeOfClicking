@@ -1,6 +1,5 @@
 package com.jb.ageofclicking;
 
-import android.content.SharedPreferences;
 import android.os.Build;
 import android.util.Log;
 
@@ -38,8 +37,8 @@ public abstract class Strategy {
      */
     private long midRunExecutionPauseTotal = 0;
 
-    protected Strategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        this.strategySteps = new StrategySteps(gestureService, sharedPreferences, state);
+    protected Strategy(ClickerService gestureService) {
+        this.strategySteps = new StrategySteps(gestureService, state);
     }
 
     public void run() {

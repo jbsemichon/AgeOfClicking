@@ -87,6 +87,15 @@ public class MainActivity extends AppCompatActivity {
         startActivityForResult(intent, Constants.SCREEN_CAPTURE_REQUEST);
     }
 
+    /**
+     * Handles the result of the screen capture permission request.
+     * Starts the <code>ClickerMediaProjection</code> Service if the request
+     * was successful.
+     *
+     * @param requestCode the request code passed to {@code startActivityForResult}
+     * @param resultCode  the result code returned by the screen capture activity
+     * @param data        the intent holding the screen capture token, passed on to the service
+     */
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -94,7 +103,7 @@ public class MainActivity extends AppCompatActivity {
             Log.i(TAG, "Screen capture request was successful. Launching service");
             
             // Launches the service to handle screen recording
-            Intent intent = new Intent(this, ClickerMediaProjection.class);
+            Intent intent = new Intent(this, ClickerMediaProjectionService.class);
             intent.putExtra("resultCode", resultCode);
             intent.putExtra("data", data);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

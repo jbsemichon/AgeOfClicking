@@ -1,7 +1,5 @@
 package com.jb.ageofclicking.Strategies;
 
-import android.content.SharedPreferences;
-
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.Strategy;
@@ -18,8 +16,8 @@ import com.jb.ageofclicking.Strategy;
  */
 public class DungeonFarmStrategy extends Strategy {
 
-    public DungeonFarmStrategy(ClickerService gestureService, SharedPreferences sharedPreferences) {
-        super(gestureService, sharedPreferences);
+    public DungeonFarmStrategy(ClickerService gestureService) {
+        super(gestureService);
 
         this.setup = new CallableFunction[] {
             this.strategySteps::clickToDungeonsMenu,

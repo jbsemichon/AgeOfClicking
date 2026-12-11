@@ -1,7 +1,6 @@
 package com.jb.ageofclicking;
 
 import android.accessibilityservice.GestureDescription;
-import android.content.SharedPreferences;
 import android.graphics.Path;
 import android.util.Log;
 import android.view.View;
@@ -17,18 +16,18 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     public final static String TAG = "STRATEGY_STEPS";
 
     private final ClickerService gestureService;
-    private final SharedPreferences sharedPreferences;
 
     private final StrategyState state;
+
+    private final ImageStore imageStore = ImageStore.getInstance();
 
     // TODO The idea is we'll eventually split the gesture controls from the UI controls since it feels weird logically that the UI is
     // tied to the gesture service. Therefore, we're baking this in from the start to make it easier later.
     private final ClickerService clickerUI;
 
-    public StrategySteps(ClickerService gestureService, SharedPreferences sharedPreferences, StrategyState state) {
+    public StrategySteps(ClickerService gestureService, StrategyState state) {
         this.gestureService = gestureService;
         this.clickerUI = gestureService;
-        this.sharedPreferences = sharedPreferences;
         this.state = state;
     }
 
@@ -144,9 +143,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     public void detectFinalWave() throws StrategyStoppedException {
         updateStepTextField("Detecting final wave");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_WAVE_ANNOUNCEMENT).equals(FINAL_WAVE_COLOUR)) {
-            waitBeforeNextCheck();
-        }
+        waitForColours(Coordinates.WAVE_ANNOUNCEMENT_X, Coordinates.WAVE_ANNOUNCEMENT_Y, new String[] { FINAL_WAVE_COLOUR });
     }
 
     /**
@@ -166,7 +163,11 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     public void detectWaveCrest() throws StrategyStoppedException {
         updateStepTextField("Detecting wave crest");
-        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100);
+        while (imageStore.getImage() == null) {
+            waitForFirstImage();
+        }
+
+        final LightGate waveGate = new LightGate(Coordinates.LEGENDS_GATE_TOP_PIXEL_X, Coordinates.LEGENDS_GATE_TOP_PIXEL_Y, 100, imageStore.getImage());
         Log.d(TAG, "Waiting for light gate to be broken at coordinates: (" + Coordinates.LEGENDS_GATE_TOP_PIXEL_X + ", " + Coordinates.LEGENDS_GATE_TOP_PIXEL_Y + ") of size: " + 100 + "px");
         while (!waveGate.isGateBroken()) {
             waitBeforeNextCheck();
@@ -180,9 +181,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
      */
     public void detectGameEndPixel() throws StrategyStoppedException {
         updateStepTextField("Detecting the end game pixel");
-        while (!readPixelFromSharedStorage(SHARED_STORAGE_PIXEL_KEY_END_GAME).equals(CLOSE_BUTTON_COLOUR)) {
-            waitBeforeNextCheck();
-        }
+        waitForColours(Coordinates.END_GAME_BUTTON_X, Coordinates.END_GAME_BUTTON_Y, new String[] { CLOSE_BUTTON_COLOUR });
     }
 
     /**
@@ -205,28 +204,38 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     ////////////////////////////////////////////////////////////////////////
 
     /**
-     * @deprecated Need to remove
-     * Reads the pixel stored in the shared storage under the given key.
-     * Returns #000000 if the key is invalid or has no value.
-     *
-     * @param key Key associated with the pixel value to read.
-     * @return String representing the given pixel's colour if the key is valid.
-     * #000000 otherwise.
-     */
-    private String readPixelFromSharedStorage(String key) {
-        return sharedPreferences.getString(key, "#000000");
-    }
-
-    /**
-     * Forces a new image to be read and blocks until a new one has been read.
+     * Blocks until the image store holds a newer image than when this method was called,
+     * checking every <code>NEW_IMAGE_WAIT_DURATION</code>. Gives up after
+     * <code>MAX_IMAGE_WAIT_TIME</code> to avoid blocking forever when the screen is
+     * stationary and no new frame is being produced.
      *
      * @throws StrategyStoppedException Thrown if the strategy is stopped
      * whilst waiting for the new image.
      */
-    private void forceAndWaitForNewImage() throws StrategyStoppedException {
-        final long newTime = ClickerMediaProjection.forceImageRefresh();
-        while (ClickerMediaProjection.getImageLastReadAt() == newTime) {
+    private void waitForNewImage() throws StrategyStoppedException {
+        final ScreenImage lastImage = imageStore.getImage();
+        final long startTime = new Date().getTime();
+        while (imageStore.getImage().getReadAt() == lastImage.getReadAt()) {
             timedWait(Constants.NEW_IMAGE_WAIT_DURATION);
+
+            // Force return in case the max wait time has been exceeded
+            if (new Date().getTime() > startTime + MAX_IMAGE_WAIT_TIME) {
+                Log.w(TAG, "Exceeded maximum image wait time when waiting for a new image.");
+                break;
+            }
+        }
+    }
+
+    private void waitForFirstImage() throws StrategyStoppedException {
+        final long startTime = new Date().getTime();
+        while (imageStore.getImage() == null) {
+            timedWait(Constants.NEW_IMAGE_WAIT_DURATION);
+
+            // Force return in case the max wait time has been exceeded
+            if (new Date().getTime() > startTime + MAX_IMAGE_WAIT_TIME) {
+                Log.w(TAG, "Exceeded maximum image wait time when waiting for the first image.");
+                break;
+            }
         }
     }
 
@@ -247,10 +256,13 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     private int[] findFirstPixelOfColourWithinArea(final String colourToFind, int startX, int rangeX, int startY, int rangeY) throws StrategyStoppedException {
         Log.d(TAG, "Searching for pixel of colour: " + colourToFind);
         updateStepTextField("Searching for a pixel");
-        int[] pixelLocation;
+        int[] pixelLocation = { -1, -1 };
         do {
-            forceAndWaitForNewImage();
-            pixelLocation = ClickerMediaProjection.lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
+            waitForNewImage();
+            ScreenImage lastImage = imageStore.getImage();
+            if (lastImage != null) {
+                pixelLocation = lastImage.searchForPixelWithinRange(colourToFind, startX, rangeX, startY, rangeY);
+            }
         }
         while (pixelLocation[0] == -1 && pixelLocation[1] == -1);
         Log.d(TAG, "Found pixel at: (" + pixelLocation[0] + ", " + pixelLocation[1] + ")");
@@ -271,22 +283,32 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
         String pixelColour;
         boolean matchFound = false;
         do {
-            forceAndWaitForNewImage();
-            pixelColour = ClickerMediaProjection.lastImage.readPixel(xPos, yPos);
-            for (String colour: colours) {
-                matchFound = matchFound || pixelColour.equals(colour);
+            waitForNewImage();
+            ScreenImage lastImage = imageStore.getImage();
+            if (lastImage != null) {
+                pixelColour = lastImage.readPixel(xPos, yPos);
+                for (String colour: colours) {
+                    matchFound = matchFound || pixelColour.equals(colour);
+                }
+                Log.d(TAG, "When waiting for a colour we read: " + pixelColour);
             }
-            Log.d(TAG, "When waiting for a colour we read: " + pixelColour);
         }
         while(!matchFound);
     }
 
+    /**
+     * Sleeps for <code>CHECK_INTERVAL</code> and then blocks while the strategy is paused.
+     * Used between checks in busy loops so they don't spin the CPU, and so a pause
+     * takes effect during long waits.
+     *
+     * @throws StrategyStoppedException Thrown if the strategy is stopped whilst paused.
+     */
     public void waitBeforeNextCheck() throws StrategyStoppedException {
         try {
             Thread.sleep(CHECK_INTERVAL);
         }
         catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            Log.e(TAG, "Interrupted whilst waiting before next check.", e);
         }
         state.waitIfPaused();
     }
@@ -375,34 +397,5 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     public void updateTextField(final int fieldId, final String fieldValue, @NotNull View view) {
         this.clickerUI.updateTextField(fieldId, fieldValue, view);
     }
-
-    ////////////////////////////////////////////////////////////////////////
-    // To be replaced
-    /////////////////////////////////////////////////////////////////////
-
-    /**
-     * @deprecated Doesn't work
-     * Uses the media projection to detect when a wave has started.
-     * Only returns when the given number of waves have been detected
-     * leaving the base.
-     * Issue with this method is the screen shakes when damage is dealt
-     * therefore it is not reliable because the light gate will be
-     * broken even when no wave is present and gets stuck because it
-     * never detects it closing. Would need to use freeze skill in
-     * second slot to make temporarily reliable.
-     * Uncomment code to save pixel values in media projection code
-     * if you want to use again.
-     *
-     * @param waveCount Number of waves to detect.
-     */
-    private void detectPassingWave(int waveCount) {
-        final LightGate waveGate = new LightGate(Coordinates.WAVE_GATE_TOP_PIXEL_X, Coordinates.WAVE_GATE_TOP_PIXEL_Y, 300);
-        for (int i = 0; i < waveCount; i++) {
-            while(!waveGate.isGateBroken());
-            while(waveGate.isGateBroken());
-            Log.i(TAG, "Wave " + i + " has left the base");
-        }
-    }
-
 
 }

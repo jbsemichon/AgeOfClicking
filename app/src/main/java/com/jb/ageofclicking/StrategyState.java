@@ -26,6 +26,13 @@ public final class StrategyState {
 
     public void stop() { status.set(Status.STOPPED); }
 
+    /**
+     * Blocks whilst the strategy is paused, checking every 10ms whether it has been
+     * resumed or stopped. Returns immediately if the strategy is not paused.
+     *
+     * @throws StrategyStoppedException Thrown if the strategy is stopped, either
+     * whilst paused or before this method is called.
+     */
     public void waitIfPaused() throws StrategyStoppedException {
         while (isPaused()) {
             try {
@@ -33,7 +40,6 @@ public final class StrategyState {
             }
             catch (InterruptedException e) {
                 Log.e(TAG, "Interrupted whilst waiting for pause", e);
-                Thread.currentThread().interrupt();
             }
             checkIfStopped();
         }
