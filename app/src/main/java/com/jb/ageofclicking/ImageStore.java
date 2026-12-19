@@ -15,4 +15,8 @@ public class ImageStore {
     private ImageStore() {
     }
 
+    public void clear() {
+        setImage(null);
+    }
+
 }

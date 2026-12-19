@@ -25,8 +25,6 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import java.nio.ByteBuffer;
-import java.util.Date;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Handles all the operations related to recording, capturing and storing the
@@ -38,13 +36,11 @@ public class ClickerMediaProjectionService extends Service implements Constants,
 
     private static final int NOTIFICATION_ID = 123;
 
-    private MediaProjection mediaProjection;
+    private MediaProjection currentProjection;
     private MediaProjectionManager mediaProjectionManager;
 
     private ImageReader imageReader;
     private VirtualDisplay virtualDisplay;
-
-    private MediaProjection.Callback mediaProjectionCallback;
 
     private ImageStore imageStore = ImageStore.getInstance();
 
@@ -54,16 +50,6 @@ public class ClickerMediaProjectionService extends Service implements Constants,
         mediaProjectionManager = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         createNotificationChannel();
         startForeground(NOTIFICATION_ID, createNotification());
-
-        mediaProjectionCallback = new MediaProjection.Callback() {
-            @Override
-            public void onStop() {
-            super.onStop();
-            Log.i(TAG, "MediaProjection stopped (callback)");
-            stopProjection();
-            stopSelf(); // Stop the service if the projection is stopped by external factors
-            }
-        };
     }
 
     private void createNotificationChannel() {
@@ -85,15 +71,37 @@ public class ClickerMediaProjectionService extends Service implements Constants,
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // Check if this was started by the system as capture permissions can't be reused
+        if (intent == null) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+
         int resultCode = intent.getIntExtra("resultCode", -1);
         Intent data = intent.getParcelableExtra("data");
     
         if (data == null) {
             Log.e(TAG, "Passed intent is null :(");
-            return START_STICKY;
+            return START_NOT_STICKY;
         }
+
+        // Stop any running projection before starting a new one
+        stopProjection();
         
-        mediaProjection = mediaProjectionManager.getMediaProjection(resultCode, data);
+        final MediaProjection projection = mediaProjectionManager.getMediaProjection(resultCode, data);
+        currentProjection = projection;
+        projection.registerCallback(new MediaProjection.Callback() {
+            @Override
+            public void onStop() {
+                if (projection != currentProjection) {
+                    return;
+                }
+                super.onStop();
+                Log.i(TAG, "MediaProjection stopped (callback)");
+                stopProjection();
+                stopSelf(); // Stop the service if the projection is stopped by external factors
+            }
+        }, new Handler(Looper.getMainLooper()));
 
         DisplayMetrics metrics = getResources().getDisplayMetrics();
         int screenW = metrics.widthPixels;
@@ -103,9 +111,8 @@ public class ClickerMediaProjectionService extends Service implements Constants,
         // Create ImageReader to receive screen images
         imageReader = ImageReader.newInstance(screenW, screenH, PixelFormat.RGBA_8888, 2);
 
-        mediaProjection.registerCallback(mediaProjectionCallback, null);
         // Feed its surface into a VirtualDisplay
-        virtualDisplay = mediaProjection.createVirtualDisplay(
+        virtualDisplay = currentProjection.createVirtualDisplay(
             "ScreenCapture",
             screenW, screenH, screenDpi,
             DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
@@ -117,7 +124,7 @@ public class ClickerMediaProjectionService extends Service implements Constants,
             this::onImageAvailable,
             new Handler(Looper.getMainLooper())
         );
-        return START_STICKY;
+        return START_NOT_STICKY;
     }
 
     private synchronized void onImageAvailable(ImageReader reader) {
@@ -150,14 +157,16 @@ public class ClickerMediaProjectionService extends Service implements Constants,
             virtualDisplay.release();
             virtualDisplay = null;
         }
-        if (mediaProjection != null) {
-            mediaProjection.stop();
-            mediaProjection = null;
-        }
         if (imageReader != null) {
             imageReader.close();
             imageReader = null;
         }
+        MediaProjection oldProjection = currentProjection;
+        currentProjection = null;
+        if (oldProjection != null) {
+            oldProjection.stop();
+        }
+        imageStore.clear();
     }
 
     @Nullable
