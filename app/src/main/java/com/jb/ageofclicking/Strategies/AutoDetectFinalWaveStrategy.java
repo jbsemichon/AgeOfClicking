@@ -2,7 +2,9 @@ package com.jb.ageofclicking.Strategies;
 
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
+import com.jb.ageofclicking.R;
 import com.jb.ageofclicking.Strategy;
+import com.jb.ageofclicking.StrategyDetails;
 
 /**
  * Auto-detects when the final wave is being launched before
@@ -11,6 +13,14 @@ import com.jb.ageofclicking.Strategy;
  * screen being displayed after game has ended.
  */
 public class AutoDetectFinalWaveStrategy extends Strategy {
+
+    public static StrategyDetails strategyDetails = new StrategyDetails(
+        "Auto detect final wave",
+        """
+        Auto-detects when the final wave is being launched before using the third skill and spawning the hero. Relies on push skill being in third slot and no additional screen being displayed after game has ended.
+        """,
+        R.string.iconHeroEmoji
+    );
 
     public AutoDetectFinalWaveStrategy(ClickerService gestureService) {
         super(gestureService);

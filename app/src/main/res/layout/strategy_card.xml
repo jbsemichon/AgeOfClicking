@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <androidx.cardview.widget.CardView
+        android:id="@+id/strategyCard"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintStart_toStartOf="parent">
+
+        <TextView
+            android:id="@+id/strategyTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:text="My Title">
+        </TextView>
+
+        <TextView
+            android:id="@+id/strategyIcon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row1TopMargin"
+            android:layout_marginStart="@dimen/col4LeftMargin"
+            android:text="Icon">
+        </TextView>
+
+        <TextView
+            android:id="@+id/strategyDescription"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/row2TopMargin"
+            android:layout_marginStart="@dimen/col1LeftMargin"
+            android:text="My Description">
+        </TextView>
+
+    </androidx.cardview.widget.CardView>
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

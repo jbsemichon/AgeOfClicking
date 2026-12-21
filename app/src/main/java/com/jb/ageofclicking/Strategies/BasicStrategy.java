@@ -3,7 +3,9 @@ package com.jb.ageofclicking.Strategies;
 import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.Constants;
+import com.jb.ageofclicking.R;
 import com.jb.ageofclicking.Strategy;
+import com.jb.ageofclicking.StrategyDetails;
 
 /**
  * Waits for the basic game duration before using the third skill
@@ -12,7 +14,18 @@ import com.jb.ageofclicking.Strategy;
  * Relies on push skill being in third slot and no additional
  * screen being displayed after game has ended.
  */
+
+
+
 public class BasicStrategy extends Strategy {
+
+    public static StrategyDetails strategyDetails = new StrategyDetails(
+        "Basic",
+        """
+        Waits for the basic game duration before using the third skill and launching the hero. Will auto-detect when the game has ended before closing it and returning to the previous battle. Relies on push skill being in third slot and no additional screen being displayed after game has ended.
+        """,
+        R.string.iconRepeatEmoji
+    );
 
     public BasicStrategy(ClickerService gestureService) {
         super(gestureService);

@@ -12,6 +12,7 @@ import com.jb.ageofclicking.CallableFunction;
 import com.jb.ageofclicking.ClickerService;
 import com.jb.ageofclicking.R;
 import com.jb.ageofclicking.Strategy;
+import com.jb.ageofclicking.StrategyDetails;
 
 /**
  * Starts the first battle and instantly spawns the hero.
@@ -19,6 +20,14 @@ import com.jb.ageofclicking.Strategy;
  * before repeating on following timeline.
  */
 public class TimelineRushStrategy extends Strategy {
+
+    public static StrategyDetails strategyDetails = new StrategyDetails(
+        "Timeline rush",
+        """
+        Starts the first battle and instantly spawns the hero. Waits for the battle to be won and skips the entire timeline before repeating on following timeline.
+        """,
+        R.string.iconRunningShoeEmoji
+    );
 
     private static final int TIMELINE_COMPLETION_TROPHY_REWARD = 15;
     private static final int TIMELINE_COMPLETION_POTION_REWARD = 57;
