@@ -12,7 +12,7 @@ public class EmptyStrategy extends Strategy {
         """
         Does nothing. Very useful for testing ;)
         """,
-        R.string.iconConstructionEmoji
+        R.drawable.ic_strategy_empty
     );
 
     public EmptyStrategy(ClickerService gestureService) {

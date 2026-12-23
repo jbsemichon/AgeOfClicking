@@ -16,4 +16,7 @@
     <dimen name="col3LeftMargin">260dp</dimen>
     <dimen name="col4LeftMargin">370dp</dimen>
 
+    <dimen name="mainLayoutContentMargin">20dp</dimen>
+    <dimen name="strategyCardIconSize">50dp</dimen>
+
 </resources>

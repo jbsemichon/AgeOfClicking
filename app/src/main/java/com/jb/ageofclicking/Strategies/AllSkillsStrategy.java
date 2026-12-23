@@ -19,7 +19,7 @@ public class AllSkillsStrategy extends Strategy {
         """
         Spawns one basic unit (assumes all units are unlocked) before clicking on every skill and launching the hero. Waits for the game to end before returning to the same battle and restarting.
         """,
-        R.string.iconMapEmoji
+        R.drawable.ic_strategy_all_skills
     );
 
     public AllSkillsStrategy(ClickerService gestureService) {

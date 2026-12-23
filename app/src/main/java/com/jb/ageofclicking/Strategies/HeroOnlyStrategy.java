@@ -17,7 +17,7 @@ public class HeroOnlyStrategy extends Strategy {
         """
         Spawns the hero, waits for it to win the game before returning to the same battle and restarting.
         """,
-        R.string.iconHeroEmoji
+        R.drawable.ic_strategy_hero_only
     );
 
     public HeroOnlyStrategy(ClickerService gestureService) {

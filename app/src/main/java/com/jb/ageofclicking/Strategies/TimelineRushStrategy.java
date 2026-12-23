@@ -26,7 +26,7 @@ public class TimelineRushStrategy extends Strategy {
         """
         Starts the first battle and instantly spawns the hero. Waits for the battle to be won and skips the entire timeline before repeating on following timeline.
         """,
-        R.string.iconRunningShoeEmoji
+        R.drawable.ic_strategy_timeline_rush
     );
 
     private static final int TIMELINE_COMPLETION_TROPHY_REWARD = 15;

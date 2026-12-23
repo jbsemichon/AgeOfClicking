@@ -16,4 +16,11 @@
     <string name="iconBackArrowUnicode">\u293E</string>
     <string name="iconMapEmoji">🗺️</string>
     <string name="iconRunningShoeEmoji">👟</string>
+
+    <string name="shareScreenIconDesc">Screen icon to share user\'s screen</string>
+    <string name="shareScreenButtonLabel">Share screen</string>
+    <string name="shareScreenButtonText">Start sharing</string>
+    <string name="strategiesHeadingTitle">Strategies</string>
+    <string name="startButtonText">Start Clicker</string>
+    <string name="appTitle">Age of Clicking</string>
 </resources>

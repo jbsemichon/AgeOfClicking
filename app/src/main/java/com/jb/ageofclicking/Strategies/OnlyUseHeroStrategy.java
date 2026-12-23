@@ -18,7 +18,7 @@ public class OnlyUseHeroStrategy extends Strategy {
         """
         Waits for around half of the game duration before spawning the hero and waiting for the game to end.
         """,
-        R.string.iconHeroEmoji
+        R.drawable.ic_strategy_only_use_hero
     );
 
     public OnlyUseHeroStrategy(ClickerService gestureService) {

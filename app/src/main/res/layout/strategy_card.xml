@@ -8,39 +8,58 @@
         android:id="@+id/strategyCard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:backgroundTint="@color/card_background"
         app:cardCornerRadius="20dp"
         app:cardElevation="10dp"
-        app:strokeColor="@color/black"
         app:strokeWidth="1dp"
-        app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent">
 
-        <TextView
-            android:id="@+id/strategyTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginStart="@dimen/col1LeftMargin"
-            android:text="My Title">
-        </TextView>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_margin="@dimen/mainLayoutContentMargin">
 
-        <TextView
-            android:id="@+id/strategyIcon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginStart="@dimen/col3LeftMargin"
-            android:text="Icon">
-        </TextView>
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/strategyDescription"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/row2TopMargin"
-            android:layout_marginStart="@dimen/col1LeftMargin"
-            android:text="My Description">
-        </TextView>
+                <TextView
+                    android:id="@+id/strategyTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/gabarito_bold"
+                    android:textSize="20sp"
+                    android:textColor="@color/card_title"
+                    android:text="My Title">
+                </TextView>
+
+                <TextView
+                    android:id="@+id/strategyDescription"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/gabarito_regular"
+                    android:textSize="14sp"
+                    android:textColor="@color/card_description"
+                    android:layout_marginTop="10dp"
+                    android:text="My Description">
+                </TextView>
+
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/strategyIcon"
+                android:layout_width="@dimen/strategyCardIconSize"
+                android:layout_height="@dimen/strategyCardIconSize"
+                android:src="@drawable/ic_strategy_empty"
+                android:contentDescription="@string/shareScreenIconDesc">
+            </ImageView>
+
+        </LinearLayout>
+
 
     </com.google.android.material.card.MaterialCardView>
 

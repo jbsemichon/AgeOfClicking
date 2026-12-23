@@ -3,6 +3,7 @@ package com.jb.ageofclicking;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -66,8 +67,8 @@ public class StrategyDescriptionAdapter extends RecyclerView.Adapter<StrategyDes
         TextView descriptionView = viewHolder.getCardView().findViewById(R.id.strategyDescription);
         descriptionView.setText(strategyDetails[position].description());
 
-        TextView iconView = viewHolder.getCardView().findViewById(R.id.strategyIcon);
-        iconView.setText(strategyDetails[position].iconId());
+        ImageView iconView = viewHolder.getCardView().findViewById(R.id.strategyIcon);
+        iconView.setImageResource(strategyDetails[position].iconId());
     }
 
     @Override

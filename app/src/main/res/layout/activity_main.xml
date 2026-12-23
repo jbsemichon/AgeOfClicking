@@ -13,7 +13,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:fontFamily="@font/gabarito_extrabold"
-        android:text="Age of Clicking"
+        android:text="@string/appTitle"
         android:textSize="52sp"
         android:textColor="@color/title_text"
         android:textFontWeight="800"
@@ -27,7 +27,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:backgroundTint="@color/share_bar_background"
-        android:layout_margin="20dp"
+        android:layout_margin="@dimen/mainLayoutContentMargin"
         app:cardCornerRadius="20dp"
         app:layout_constraintTop_toBottomOf="@+id/mainTitle"
         app:layout_constraintEnd_toEndOf="parent"
@@ -45,7 +45,8 @@
                 android:layout_height="30dp"
                 android:src="@drawable/ic_share_screen"
                 android:layout_marginStart="5dp"
-                android:layout_marginEnd="10dp">
+                android:layout_marginEnd="10dp"
+                android:contentDescription="@string/shareScreenIconDesc">
             </ImageView>
 
             <TextView
@@ -55,10 +56,10 @@
                 android:fontFamily="@font/gabarito_semibold"
                 android:textSize="16sp"
                 android:padding="5dp"
-                android:text="Share screen"/>
+                android:text="@string/shareScreenButtonLabel"/>
 
             <Space
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1">
             </Space>
@@ -70,7 +71,7 @@
                 android:onClick="launchScreenRecorderPopup"
                 android:fontFamily="@font/gabarito_bold"
                 android:textSize="15sp"
-                android:text="Start sharing"
+                android:text="@string/shareScreenButtonText"
                 android:backgroundTint="@color/share_button_background"
                 android:textColor="@color/share_button_text"/>
 
@@ -86,7 +87,7 @@
         android:textColor="@color/heading_text"
         android:textSize="20sp"
         android:layout_marginVertical="20dp"
-        android:text="Strategies"
+        android:text="@string/strategiesHeadingTitle"
         app:layout_constraintTop_toBottomOf="@+id/shareScreenLayout"/>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -94,18 +95,22 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clipToPadding="true"
+        android:layout_marginTop="20dp"
         app:layout_constraintTop_toBottomOf="@+id/strategyHeading">
     </androidx.recyclerview.widget.RecyclerView>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/startClickerButton"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Start Clicker"
+        android:text="@string/startButtonText"
         android:onClick="start"
         android:fontFamily="@font/gabarito_extrabold"
         android:textColor="@color/start_button_content"
         android:textSize="20sp"
+        android:layout_marginHorizontal="@dimen/mainLayoutContentMargin"
+        android:layout_marginBottom="@dimen/mainLayoutContentMargin"
+        android:paddingVertical="20dp"
         android:backgroundTint="@color/start_button_background"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
