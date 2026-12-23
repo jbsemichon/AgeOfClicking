@@ -6,8 +6,9 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
-import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.card.MaterialCardView;
 
 import lombok.Getter;
 
@@ -21,7 +22,7 @@ public class StrategyDescriptionAdapter extends RecyclerView.Adapter<StrategyDes
     public static final class ViewHolder extends RecyclerView.ViewHolder {
 
         @Getter
-        private final CardView cardView;
+        private final MaterialCardView cardView;
 
         public ViewHolder(View view) {
             super(view);

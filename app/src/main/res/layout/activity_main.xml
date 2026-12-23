@@ -5,49 +5,117 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/green"
+    android:background="@color/screen_background"
     tools:context=".MainActivity">
 
     <TextView
-        android:id="@+id/textView"
-        android:layout_width="220dp"
-        android:layout_height="100dp"
-        android:gravity="center"
-        android:text="Welcome to Age of Clicking!!"
-        android:textSize="30dp"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:id="@+id/mainTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/gabarito_extrabold"
+        android:text="Age of Clicking"
+        android:textSize="52sp"
+        android:textColor="@color/title_text"
+        android:textFontWeight="800"
+        android:lineHeight="55sp"
+        android:letterSpacing="-0.01"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <Button
-        android:id="@+id/startScreenSharingButton"
-        android:layout_width="wrap_content"
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/shareScreenLayout"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:onClick="launchScreenRecorderPopup"
-        android:text="Start sharing screen"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:backgroundTint="@color/share_bar_background"
+        android:layout_margin="20dp"
+        app:cardCornerRadius="20dp"
+        app:layout_constraintTop_toBottomOf="@+id/mainTitle"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.498"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView"
-        app:layout_constraintVertical_bias="0.05" />
+        app:layout_constraintStart_toStartOf="parent">
 
-    <Button
-        android:id="@+id/startClickerButton"
-        android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:src="@drawable/ic_share_screen"
+                android:layout_marginStart="5dp"
+                android:layout_marginEnd="10dp">
+            </ImageView>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/share_bar_text"
+                android:fontFamily="@font/gabarito_semibold"
+                android:textSize="16sp"
+                android:padding="5dp"
+                android:text="Share screen"/>
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_weight="1">
+            </Space>
+
+            <Button
+                android:id="@+id/startScreenSharingButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:onClick="launchScreenRecorderPopup"
+                android:fontFamily="@font/gabarito_bold"
+                android:textSize="15sp"
+                android:text="Start sharing"
+                android:backgroundTint="@color/share_button_background"
+                android:textColor="@color/share_button_text"/>
+
+        </LinearLayout>
+
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/strategyHeading"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Start Clicker"
-        android:onClick="start"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/startScreenSharingButton"
-        app:layout_constraintVertical_bias="0.05" />
+        android:fontFamily="@font/gabarito_bold"
+        android:textColor="@color/heading_text"
+        android:textSize="20sp"
+        android:layout_marginVertical="20dp"
+        android:text="Strategies"
+        app:layout_constraintTop_toBottomOf="@+id/shareScreenLayout"/>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/strategyRecyclerView"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@+id/startClickerButton">
+        android:clipToPadding="true"
+        app:layout_constraintTop_toBottomOf="@+id/strategyHeading">
     </androidx.recyclerview.widget.RecyclerView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/startClickerButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Start Clicker"
+        android:onClick="start"
+        android:fontFamily="@font/gabarito_extrabold"
+        android:textColor="@color/start_button_content"
+        android:textSize="20sp"
+        android:backgroundTint="@color/start_button_background"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:icon="@drawable/ic_play"
+        app:iconGravity="textStart"
+        app:iconPadding="10dp"
+        app:iconSize="20dp"
+        app:iconTint="@color/start_button_content">
+
+    </com.google.android.material.button.MaterialButton>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -5,4 +5,27 @@
     <color name="green">#77DD77</color>
     <color name="translucent_green">#6677DD77</color>
     <color name="translucent_white">#33FFFFFF</color>
+
+    <!-- Screen -->
+    <color name="screen_background">#C9F2C9</color>
+    <color name="screen_background_clear">#00C9F2C9</color> <!-- top of the fade behind Start Clicker -->
+    <color name="title_text">#0F3D25</color>                <!-- "Age of Clicking" -->
+    <color name="heading_text">#0F2C1C</color>              <!-- "Strategies" -->
+
+    <!-- Share bar -->
+    <color name="share_bar_background">#0F3D25</color>
+    <color name="share_bar_text">#FFFFFF</color>
+    <color name="share_bar_icon">#77DD77</color>
+    <color name="share_button_background">#77DD77</color>
+    <color name="share_button_text">#0C2B1A</color>
+
+    <!-- Strategy cards -->
+    <color name="card_background">#FFFFFF</color>
+    <color name="card_title">#0F2C1C</color>
+    <color name="card_description">#466053</color>
+    <color name="card_icon">#1B7A45</color>
+
+    <!-- Start Clicker -->
+    <color name="start_button_background">#0F3D25</color>
+    <color name="start_button_content">#FFFFFF</color>      <!-- text and play icon -->
 </resources>

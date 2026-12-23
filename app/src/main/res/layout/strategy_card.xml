@@ -4,10 +4,15 @@
     android:layout_height="wrap_content"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <androidx.cardview.widget.CardView
+    <com.google.android.material.card.MaterialCardView
         android:id="@+id/strategyCard"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        app:cardCornerRadius="20dp"
+        app:cardElevation="10dp"
+        app:strokeColor="@color/black"
+        app:strokeWidth="1dp"
+        app:cardUseCompatPadding="true"
         app:layout_constraintStart_toStartOf="parent">
 
         <TextView
@@ -24,7 +29,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/row1TopMargin"
-            android:layout_marginStart="@dimen/col4LeftMargin"
+            android:layout_marginStart="@dimen/col3LeftMargin"
             android:text="Icon">
         </TextView>
 
@@ -37,7 +42,7 @@
             android:text="My Description">
         </TextView>
 
-    </androidx.cardview.widget.CardView>
+    </com.google.android.material.card.MaterialCardView>
 
 
 
