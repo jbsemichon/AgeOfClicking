@@ -41,7 +41,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     }
 
     public void spawnSecondUnit() {
-        updateStepTextField("Spawning first unit");
+        updateStepTextField("Spawning second unit");
         tap(Coordinates.SECOND_UNIT_X, Coordinates.SECOND_UNIT_Y);
     }
 

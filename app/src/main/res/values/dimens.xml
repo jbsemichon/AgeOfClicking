@@ -18,5 +18,6 @@
 
     <dimen name="mainLayoutContentMargin">20dp</dimen>
     <dimen name="strategyCardIconSize">50dp</dimen>
+    <dimen name="strategyCardSpacing">12dp</dimen>
 
 </resources>
