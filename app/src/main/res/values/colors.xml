@@ -28,4 +28,8 @@
     <!-- Start Clicker -->
     <color name="start_button_background">#0F3D25</color>
     <color name="start_button_content">#FFFFFF</color>      <!-- text and play icon -->
+
+    <!-- Cross icon -->
+    <color name="stop_button_background">#FFD9D2</color>
+    <color name="stop_button_content">#8C1D18</color>
 </resources>

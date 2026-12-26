@@ -26,7 +26,8 @@ public class TimelineRushStrategy extends Strategy {
         """
         Starts the first battle and instantly spawns the hero. Waits for the battle to be won and skips the entire timeline before repeating on following timeline.
         """,
-        R.drawable.ic_strategy_timeline_rush
+        R.drawable.ic_strategy_timeline_rush,
+        TimelineRushStrategy::new
     );
 
     private static final int TIMELINE_COMPLETION_TROPHY_REWARD = 15;
@@ -49,10 +50,10 @@ public class TimelineRushStrategy extends Strategy {
     private final WindowManager windowManager;
     private final Context clickerContext;
 
-    public TimelineRushStrategy(ClickerService gestureService, WindowManager windowManager, Context clickerContext) {
+    public TimelineRushStrategy(ClickerService gestureService) {
         super(gestureService);
-        this.windowManager = windowManager;
-        this.clickerContext = clickerContext;
+        this.windowManager = gestureService.getWindowManager();
+        this.clickerContext = gestureService.getThemedContext();
         this.strategy = new CallableFunction[] {
             this.strategySteps::beginGame,
             this.strategySteps::spawnHero,

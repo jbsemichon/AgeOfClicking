@@ -19,7 +19,8 @@ public class AutoDetectFinalWaveStrategy extends Strategy {
         """
         Auto-detects when the final wave is being launched before using the third skill and spawning the hero. Relies on push skill being in third slot and no additional screen being displayed after game has ended.
         """,
-        R.drawable.ic_strategy_auto_detect_final_wave
+        R.drawable.ic_strategy_auto_detect_final_wave,
+        AutoDetectFinalWaveStrategy::new
     );
 
     public AutoDetectFinalWaveStrategy(ClickerService gestureService) {

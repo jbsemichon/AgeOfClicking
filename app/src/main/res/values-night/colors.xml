@@ -22,4 +22,9 @@
     <!-- Start Clicker -->
     <color name="start_button_background">#77DD77</color>
     <color name="start_button_content">#0C2B1A</color>
+
+    <!-- Cross icon -->
+    <color name="stop_button_background">#5E2621</color>
+    <color name="stop_button_content">#FFC9C0</color>
+
 </resources>

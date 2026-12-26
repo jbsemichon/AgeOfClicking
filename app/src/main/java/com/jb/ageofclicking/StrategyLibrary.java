@@ -9,7 +9,7 @@ import com.jb.ageofclicking.Strategies.HeroOnlyStrategy;
 import com.jb.ageofclicking.Strategies.OnlyUseHeroStrategy;
 import com.jb.ageofclicking.Strategies.TimelineRushStrategy;
 
-public class StrategyDescriptionLibrary {
+public class StrategyLibrary {
 
     public static final StrategyDetails[] library = {
         AllSkillsStrategy.strategyDetails,
@@ -20,6 +20,14 @@ public class StrategyDescriptionLibrary {
         HeroOnlyStrategy.strategyDetails,
         OnlyUseHeroStrategy.strategyDetails,
         TimelineRushStrategy.strategyDetails
+    };
+
+    public static final StrategyDetails[] availableStrategies = {
+        BasicStrategy.strategyDetails,
+        DungeonFarmStrategy.strategyDetails,
+        AllSkillsStrategy.strategyDetails,
+        TimelineRushStrategy.strategyDetails,
+        EmptyStrategy.strategyDetails,
     };
 
 }

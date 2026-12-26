@@ -32,7 +32,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         // Create the scrolling strategy description views
-        StrategyDescriptionAdapter strategyDescriptionAdapter = new StrategyDescriptionAdapter(StrategyDescriptionLibrary.library);
+        StrategyDescriptionAdapter strategyDescriptionAdapter = new StrategyDescriptionAdapter(StrategyLibrary.library);
         RecyclerView recyclerView = findViewById(R.id.strategyRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         recyclerView.setAdapter(strategyDescriptionAdapter);

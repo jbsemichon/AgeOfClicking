@@ -48,7 +48,7 @@ public class StrategyDescriptionAdapter extends RecyclerView.Adapter<StrategyDes
     @Override
     public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int viewType) {
         View view = LayoutInflater.from(viewGroup.getContext())
-            .inflate(R.layout.strategy_card, viewGroup, false);
+            .inflate(R.layout.strategy_description_card, viewGroup, false);
         return new ViewHolder(view);
     }
 

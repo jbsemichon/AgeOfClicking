@@ -7,11 +7,11 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.PixelFormat;
 import android.os.Build;
 import android.util.Log;
+import android.view.ContextThemeWrapper;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,17 +21,15 @@ import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.core.app.NotificationCompat;
-
-import com.jb.ageofclicking.Strategies.AllSkillsStrategy;
-import com.jb.ageofclicking.Strategies.BasicStrategy;
-import com.jb.ageofclicking.Strategies.DungeonFarmStrategy;
-import com.jb.ageofclicking.Strategies.EmptyStrategy;
-import com.jb.ageofclicking.Strategies.TimelineRushStrategy;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Timer;
 import java.util.TimerTask;
+
+import lombok.Getter;
 
 @SuppressLint("AccessibilityPolicy")
 public class ClickerService extends AccessibilityService implements Constants {
@@ -62,7 +60,13 @@ public class ClickerService extends AccessibilityService implements Constants {
     );
 
     private View overlay;
+
+    @Getter
     private WindowManager windowManager;
+
+    @Getter
+    private final Context themedContext = new ContextThemeWrapper(this, R.style.Theme_AgeOfClicking);
+
     private Strategy currentStrategy;
 
     @Override
@@ -115,7 +119,7 @@ public class ClickerService extends AccessibilityService implements Constants {
 
         // Display the strategy options
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        overlay = LayoutInflater.from(this).inflate(R.layout.clicker_strategy_select, null);
+        overlay = LayoutInflater.from(themedContext).inflate(R.layout.strategy_select_view, null);
 
         // Set overlay's position otherwise it won't appear in the correct place
         clickerStrategySelectViewParams.gravity = Gravity.TOP | Gravity.START;
@@ -124,23 +128,11 @@ public class ClickerService extends AccessibilityService implements Constants {
         Button backButton = overlay.findViewById(R.id.backButton);
         backButton.setOnClickListener(this::stopClicker);
 
-        Button repeatStrategyButton = overlay.findViewById(R.id.startRepeatStrategy);
-        repeatStrategyButton.setOnClickListener((View view) -> startStrategy(view, new BasicStrategy(this)));
-
-        Button startClickerButton = overlay.findViewById(R.id.startDungeonStrategy);
-        startClickerButton.setOnClickListener((View view) -> startStrategy(view, new DungeonFarmStrategy(this)));
-
-        Button startAllSkillsButton = overlay.findViewById(R.id.startAllSkillsStrategy);
-        startAllSkillsButton.setOnClickListener((View view) -> startStrategy(view, new AllSkillsStrategy(this)));
-
-        Button startTimelineRushButton = overlay.findViewById(R.id.startTimelineRushStrategy);
-        startTimelineRushButton.setOnClickListener((View view) -> startStrategy(
-            view,
-            new TimelineRushStrategy(this, windowManager, this))
-        );
-
-        Button testStrategyButton = overlay.findViewById(R.id.testStrategyButton);
-        testStrategyButton.setOnClickListener((View view) -> startStrategy(view, new EmptyStrategy(this)));
+        // Create the grid of available strategies
+        StrategySelectAdapter strategySelectAdapter = new StrategySelectAdapter(this, StrategyLibrary.availableStrategies);
+        RecyclerView recyclerView = overlay.findViewById(R.id.strategySelectStrategyList);
+        recyclerView.setLayoutManager(new GridLayoutManager(this, 3));
+        recyclerView.setAdapter(strategySelectAdapter);
 
         if (addView) {
             windowManager.addView(overlay, clickerStrategySelectViewParams);
@@ -154,7 +146,7 @@ public class ClickerService extends AccessibilityService implements Constants {
 
         // Display the strategy options
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        overlay = LayoutInflater.from(this).inflate(R.layout.clicker_running, null);
+        overlay = LayoutInflater.from(themedContext).inflate(R.layout.clicker_running, null);
 
         // Set overlay's position otherwise it won't appear in the correct place
         clickerRunningViewParams.gravity = Gravity.TOP | Gravity.START;

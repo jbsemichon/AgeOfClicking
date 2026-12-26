@@ -12,7 +12,8 @@ public class EmptyStrategy extends Strategy {
         """
         Does nothing. Very useful for testing ;)
         """,
-        R.drawable.ic_strategy_empty
+        R.drawable.ic_strategy_empty,
+        EmptyStrategy::new
     );
 
     public EmptyStrategy(ClickerService gestureService) {
