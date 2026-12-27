@@ -29,4 +29,7 @@
     <dimen name="strategySelectCardHorizontalMargin">10dp</dimen>
 
     <dimen name="runningStrategyViewWidth">300dp</dimen>
+
+    <dimen name="timelineRushIconSize">30dp</dimen>
+    <dimen name="timelineRushIconTextPadding">5dp</dimen>
 </resources>

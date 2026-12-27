@@ -249,6 +249,10 @@ public class ClickerService extends AccessibilityService implements Constants {
         );
     }
 
+
+    public void updateTextField(final int viewId, final String newText) {
+        updateTextField(viewId, newText, overlay);
+    }
     public void updateTextField(final int parentViewId, final int childViewId, final String newText) {
         updateTextField(childViewId, newText, overlay.findViewById(parentViewId));
     }

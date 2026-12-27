@@ -68,7 +68,7 @@ public class TimelineRushStrategy extends Strategy {
     }
 
     private void addTimelineRushOverlay() {
-        timelineRushOverlay = LayoutInflater.from(clickerContext).inflate(R.layout.timeline_rush, null);
+        timelineRushOverlay = LayoutInflater.from(clickerContext).inflate(R.layout.timeline_rush_view, null);
         timelineRushViewParams.gravity = Gravity.START;
         windowManager.addView(timelineRushOverlay, timelineRushViewParams);
     }
@@ -85,13 +85,13 @@ public class TimelineRushStrategy extends Strategy {
 
     @Override
     public void preSetupHook() {
-        this.strategySteps.updateTextField(R.id.trophyCountFieldValue, "-", timelineRushOverlay);
-        this.strategySteps.updateTextField(R.id.potionCountFieldValue, "-", timelineRushOverlay);
+        this.strategySteps.updateTextField(R.id.trophyCountField, "-", timelineRushOverlay);
+        this.strategySteps.updateTextField(R.id.potionsCountField, "-", timelineRushOverlay);
     }
 
     @Override
     public void postExecutionHook() {
-        this.strategySteps.updateTextField(R.id.trophyCountFieldValue, String.valueOf(this.executionCount * TIMELINE_COMPLETION_TROPHY_REWARD), timelineRushOverlay);
-        this.strategySteps.updateTextField(R.id.potionCountFieldValue, String.valueOf(this.executionCount * TIMELINE_COMPLETION_POTION_REWARD), timelineRushOverlay);
+        this.strategySteps.updateTextField(R.id.trophyCountField, String.valueOf(this.executionCount * TIMELINE_COMPLETION_TROPHY_REWARD), timelineRushOverlay);
+        this.strategySteps.updateTextField(R.id.potionsCountField, String.valueOf(this.executionCount * TIMELINE_COMPLETION_POTION_REWARD), timelineRushOverlay);
     }
 }

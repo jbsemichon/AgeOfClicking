@@ -383,7 +383,7 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     ////////////////////////////////////////////////////////////////////////
 
     public void updateStepTextField(final String stepValue) {
-        this.clickerUI.updateTextField(R.id.currentStepField, R.id.statisticValue, stepValue);
+        this.clickerUI.updateTextField(R.id.currentStepField, stepValue);
     }
 
     public void updateStrategyCountTextField(final int count) {
