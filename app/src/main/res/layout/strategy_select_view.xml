@@ -5,6 +5,7 @@
     android:background="@drawable/round_outline"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:padding="10dp"
     android:backgroundTint="@color/screen_background">
 
     <LinearLayout
@@ -20,7 +21,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:backgroundTint="@color/card_background"
-            android:contentDescription="Back"
+            android:contentDescription="@string/backButton"
             app:icon="@drawable/ic_back"
             app:iconSize="@dimen/strategySelectButtonIconSize"
             app:iconTint="@color/card_icon"
@@ -34,7 +35,7 @@
             android:fontFamily="@font/gabarito_bold"
             android:textSize="20sp"
             android:textColor="@color/heading_text"
-            android:layout_marginLeft="20dp"
+            android:layout_marginStart="10dp"
             android:gravity="center">
         </TextView>
     </LinearLayout>
@@ -43,79 +44,9 @@
         android:id="@+id/strategySelectStrategyList"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
         app:layout_constraintTop_toBottomOf="@+id/strategySelectTitleRow">
 
     </androidx.recyclerview.widget.RecyclerView>
-
-<!--    <RelativeLayout-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="match_parent"-->
-<!--        app:layout_constraintStart_toStartOf="parent">-->
-
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-<!--        &lt;!&ndash;////// First row&ndash;&gt;-->
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-
-<!--        <Button-->
-<!--            android:id="@+id/backButton"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginStart="@dimen/col1LeftMargin"-->
-<!--            android:layout_marginTop="@dimen/row1TopMargin"-->
-<!--            android:text="@string/iconBackArrowUnicode" />-->
-
-<!--        <Button-->
-<!--            android:id="@+id/startRepeatStrategy"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginTop="@dimen/row1TopMargin"-->
-<!--            android:layout_marginStart="@dimen/col2LeftMargin"-->
-<!--            android:text="@string/iconRepeatEmoji" />-->
-
-<!--        <Button-->
-<!--            android:id="@+id/startDungeonStrategy"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginTop="@dimen/row1TopMargin"-->
-<!--            android:layout_marginStart="@dimen/col3LeftMargin"-->
-<!--            android:text="@string/iconDungeonEmoji" />-->
-
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-<!--        &lt;!&ndash;////// Second row&ndash;&gt;-->
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-
-<!--        <Button-->
-<!--            android:id="@+id/startAllSkillsStrategy"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginBottom="@dimen/marginBottom"-->
-<!--            android:layout_marginTop="@dimen/row2TopMargin"-->
-<!--            android:layout_marginStart="@dimen/col2LeftMargin"-->
-<!--            android:text="@string/iconMapEmoji" />-->
-
-<!--        <Button-->
-<!--            android:id="@+id/startTimelineRushStrategy"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginTop="@dimen/row2TopMargin"-->
-<!--            android:layout_marginBottom="@dimen/marginBottom"-->
-<!--            android:layout_marginStart="@dimen/col3LeftMargin"-->
-<!--            android:text="@string/iconRunningShoeEmoji" />-->
-
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-<!--        &lt;!&ndash;////// Third row&ndash;&gt;-->
-<!--        &lt;!&ndash;////////////////////////////////////////////&ndash;&gt;-->
-
-<!--        <Button-->
-<!--            android:id="@+id/testStrategyButton"-->
-<!--            android:layout_width="@dimen/buttonWidth"-->
-<!--            android:layout_height="@dimen/buttonHeight"-->
-<!--            android:layout_marginTop="@dimen/row3TopMargin"-->
-<!--            android:layout_marginBottom="@dimen/marginBottom"-->
-<!--            android:layout_marginStart="@dimen/col2LeftMargin"-->
-<!--            android:text="@string/iconConstructionEmoji" />-->
-
-
-<!--    </RelativeLayout>-->
 
 </androidx.constraintlayout.widget.ConstraintLayout>

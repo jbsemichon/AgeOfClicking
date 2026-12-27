@@ -41,8 +41,8 @@ public class ClickerService extends AccessibilityService implements Constants {
     // Pick the right window-type
     private static final int SERVICE_TYPE = OREO_OR_AFTER ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
 
-    private static final WindowManager.LayoutParams clickerStrategySelectViewParams = new WindowManager.LayoutParams(
-        WindowManager.LayoutParams.WRAP_CONTENT,
+    private static final WindowManager.LayoutParams strategySelectLayoutParams = new WindowManager.LayoutParams(
+        WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         SERVICE_TYPE,
         // Ensure touches outside still go to underlying app
@@ -50,7 +50,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         PixelFormat.TRANSLUCENT
     );
 
-    private static final WindowManager.LayoutParams clickerRunningViewParams = new WindowManager.LayoutParams(
+    private static final WindowManager.LayoutParams runningStrategyLayoutParams = new WindowManager.LayoutParams(
         900,
         WindowManager.LayoutParams.WRAP_CONTENT,
         SERVICE_TYPE,
@@ -92,7 +92,7 @@ public class ClickerService extends AccessibilityService implements Constants {
 
     @Override
     public int onStartCommand(Intent i, int flags, int id) {
-        windowManager.addView(overlay, clickerStrategySelectViewParams);
+        windowManager.addView(overlay, strategySelectLayoutParams);
 
         if (OREO_OR_AFTER) {
             // Since we support Oreo+, we have to call startForeground() to promote service to the foreground
@@ -122,20 +122,30 @@ public class ClickerService extends AccessibilityService implements Constants {
         overlay = LayoutInflater.from(themedContext).inflate(R.layout.strategy_select_view, null);
 
         // Set overlay's position otherwise it won't appear in the correct place
-        clickerStrategySelectViewParams.gravity = Gravity.TOP | Gravity.START;
+        strategySelectLayoutParams.gravity = Gravity.TOP | Gravity.START;
 
         // Event listeners to start / stop automatic clicking
         Button backButton = overlay.findViewById(R.id.backButton);
         backButton.setOnClickListener(this::stopClicker);
 
         // Create the grid of available strategies
+        int spanCount = 2;
         StrategySelectAdapter strategySelectAdapter = new StrategySelectAdapter(this, StrategyLibrary.availableStrategies);
         RecyclerView recyclerView = overlay.findViewById(R.id.strategySelectStrategyList);
-        recyclerView.setLayoutManager(new GridLayoutManager(this, 3));
+        GridLayoutManager gridLayoutManager = new GridLayoutManager(this, spanCount);
+        gridLayoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                boolean isLastItem = position == strategySelectAdapter.getItemCount() - 1;
+                return isLastItem ? spanCount - (position % spanCount) : 1;
+            }
+        });
+        recyclerView.setLayoutManager(gridLayoutManager);
         recyclerView.setAdapter(strategySelectAdapter);
+        recyclerView.addItemDecoration(new StrategySelectSpaceDecoration(spanCount, getResources().getDimensionPixelSize(R.dimen.strategySelectCardHorizontalMargin)));
 
         if (addView) {
-            windowManager.addView(overlay, clickerStrategySelectViewParams);
+            windowManager.addView(overlay, strategySelectLayoutParams);
         }
     }
 
@@ -149,7 +159,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         overlay = LayoutInflater.from(themedContext).inflate(R.layout.clicker_running, null);
 
         // Set overlay's position otherwise it won't appear in the correct place
-        clickerRunningViewParams.gravity = Gravity.TOP | Gravity.START;
+        runningStrategyLayoutParams.gravity = Gravity.TOP | Gravity.START;
 
         Button pauseClickerButton = overlay.findViewById(R.id.pauseStrategy);
         pauseClickerButton.setOnClickListener(this::pauseStrategy);
@@ -158,7 +168,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         stopClickerButton.setOnClickListener(this::stopStrategy);
 
         if (addView) {
-            windowManager.addView(overlay, clickerRunningViewParams);
+            windowManager.addView(overlay, runningStrategyLayoutParams);
         }
     }
 

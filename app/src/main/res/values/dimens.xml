@@ -23,6 +23,8 @@
     <dimen name="strategySelectButtonIconSize">25dp</dimen>
     <dimen name="cardCornerRadius">20dp</dimen>
 
-    <dimen name="strategySelectIconSize">30dp</dimen>
-    <dimen name="strategySelectMargin">10dp</dimen>
+    <dimen name="strategySelectIconSize">25dp</dimen>
+
+    <dimen name="strategySelectCardMargin">20dp</dimen>
+    <dimen name="strategySelectCardHorizontalMargin">10dp</dimen>
 </resources>

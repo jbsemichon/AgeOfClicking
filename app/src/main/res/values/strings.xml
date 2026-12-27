@@ -24,4 +24,5 @@
     <string name="startButtonText">Start Clicker</string>
     <string name="appTitle">Age of Clicking</string>
     <string name="strategy_select_title_placeholder">Strategy Title</string>
+    <string name="backButton">Back</string>
 </resources>
