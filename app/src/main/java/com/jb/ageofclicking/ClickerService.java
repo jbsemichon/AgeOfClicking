@@ -24,6 +24,8 @@ import androidx.core.app.NotificationCompat;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.button.MaterialButton;
+
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Timer;
@@ -41,7 +43,7 @@ public class ClickerService extends AccessibilityService implements Constants {
     // Pick the right window-type
     private static final int SERVICE_TYPE = OREO_OR_AFTER ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY : WindowManager.LayoutParams.TYPE_PHONE;
 
-    private static final WindowManager.LayoutParams strategySelectLayoutParams = new WindowManager.LayoutParams(
+    private final WindowManager.LayoutParams strategySelectLayoutParams = new WindowManager.LayoutParams(
         WindowManager.LayoutParams.MATCH_PARENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         SERVICE_TYPE,
@@ -50,8 +52,8 @@ public class ClickerService extends AccessibilityService implements Constants {
         PixelFormat.TRANSLUCENT
     );
 
-    private static final WindowManager.LayoutParams runningStrategyLayoutParams = new WindowManager.LayoutParams(
-        900,
+    private final WindowManager.LayoutParams runningStrategyLayoutParams = new WindowManager.LayoutParams(
+        WindowManager.LayoutParams.WRAP_CONTENT,
         WindowManager.LayoutParams.WRAP_CONTENT,
         SERVICE_TYPE,
         // Ensure touches outside still go to underlying app
@@ -59,6 +61,7 @@ public class ClickerService extends AccessibilityService implements Constants {
         PixelFormat.TRANSLUCENT
     );
 
+    @Getter
     private View overlay;
 
     @Getter
@@ -156,16 +159,20 @@ public class ClickerService extends AccessibilityService implements Constants {
 
         // Display the strategy options
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
-        overlay = LayoutInflater.from(themedContext).inflate(R.layout.clicker_running, null);
+        overlay = LayoutInflater.from(themedContext).inflate(R.layout.running_strategy_view, null);
 
         // Set overlay's position otherwise it won't appear in the correct place
         runningStrategyLayoutParams.gravity = Gravity.TOP | Gravity.START;
 
-        Button pauseClickerButton = overlay.findViewById(R.id.pauseStrategy);
+        Button pauseClickerButton = overlay.findViewById(R.id.pausePlayButton);
         pauseClickerButton.setOnClickListener(this::pauseStrategy);
 
-        Button stopClickerButton = overlay.findViewById(R.id.stopStrategy);
+        Button stopClickerButton = overlay.findViewById(R.id.stopButton);
         stopClickerButton.setOnClickListener(this::stopStrategy);
+
+        updateTextField(R.id.strategyStartTime, R.id.statisticTitle, "Started");
+        updateTextField(R.id.strategyAverageTime, R.id.statisticTitle, "Average (s)");
+        updateTextField(R.id.strategyCount, R.id.statisticTitle, "Count");
 
         if (addView) {
             windowManager.addView(overlay, runningStrategyLayoutParams);
@@ -206,11 +213,17 @@ public class ClickerService extends AccessibilityService implements Constants {
     }
 
     public void pauseStrategy(View view) {
+        MaterialButton button = (MaterialButton) view;
+
         if (currentStrategy.isPaused()) {
             currentStrategy.resume();
+            button.setIconResource(R.drawable.ic_pause);
+            updateTextField(R.id.stepHeading, "Step", overlay);
         }
         else {
             currentStrategy.pause();
+            button.setIconResource(R.drawable.ic_play);
+            updateTextField(R.id.stepHeading, "Paused", overlay);
         }
     }
 
@@ -236,17 +249,13 @@ public class ClickerService extends AccessibilityService implements Constants {
         );
     }
 
-    public void updateTextField(final int fieldId, final String newText) {
-        updateTextField(fieldId, newText, overlay);
+    public void updateTextField(final int parentViewId, final int childViewId, final String newText) {
+        updateTextField(childViewId, newText, overlay.findViewById(parentViewId));
     }
 
     public void updateTextField(final int fieldId, final String newText, @NotNull View view) {
         Log.i(TAG, "Updating field " + fieldId + " with text: " + newText);
         view.post(() -> {
-            if (view == null) {
-                Log.e(TAG, "Trying to set field: " + fieldId + " with message: \"" + newText + "\" when overlay is null");
-                return;
-            }
             final TextView fieldValue = view.findViewById(fieldId);
 
             if (fieldValue == null) {

@@ -27,4 +27,6 @@
 
     <dimen name="strategySelectCardMargin">20dp</dimen>
     <dimen name="strategySelectCardHorizontalMargin">10dp</dimen>
+
+    <dimen name="runningStrategyViewWidth">300dp</dimen>
 </resources>

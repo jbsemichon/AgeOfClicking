@@ -4,6 +4,7 @@ import android.accessibilityservice.GestureDescription;
 import android.graphics.Path;
 import android.util.Log;
 import android.view.View;
+import android.widget.TextView;
 
 import com.jb.ageofclicking.exceptions.StrategyStoppedException;
 
@@ -382,23 +383,19 @@ public class StrategySteps implements BasicSteps, Constants, StrategyStepsInt {
     ////////////////////////////////////////////////////////////////////////
 
     public void updateStepTextField(final String stepValue) {
-        this.clickerUI.updateTextField(R.id.stepFieldValue, stepValue);
+        this.clickerUI.updateTextField(R.id.currentStepField, R.id.statisticValue, stepValue);
     }
 
     public void updateStrategyCountTextField(final int count) {
-        this.clickerUI.updateTextField(R.id.strategyCountValue, String.valueOf(count));
+        this.clickerUI.updateTextField(R.id.strategyCount, R.id.statisticValue, String.valueOf(count));
     }
 
     public void updateAverageTimeTextField(final String averageTime) {
-        this.clickerUI.updateTextField(R.id.averageTimeValue, averageTime);
+        this.clickerUI.updateTextField(R.id.strategyAverageTime, R.id.statisticValue, averageTime);
     }
 
     public void updateStartTimeTextField(final String startTime) {
-        this.clickerUI.updateTextField(R.id.startTimeValue, startTime);
-    }
-
-    public void updateTextField(final int fieldId, final String fieldValue) {
-        this.clickerUI.updateTextField(fieldId, fieldValue);
+        this.clickerUI.updateTextField(R.id.strategyStartTime, R.id.statisticValue, startTime);
     }
 
     public void updateTextField(final int fieldId, final String fieldValue, @NotNull View view) {

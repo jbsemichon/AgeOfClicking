@@ -16,7 +16,6 @@ public interface BasicSteps {
     void updateStrategyCountTextField(final int count);
     void updateStartTimeTextField(final String startTime);
     void updateAverageTimeTextField(final String averageTime);
-    void updateTextField(final int fieldId, final String fieldValue);
     void updateTextField(final int fieldId, final String fieldValue, @NotNull View view);
 
     ////////////////////////////////////////////////////////////////////////
