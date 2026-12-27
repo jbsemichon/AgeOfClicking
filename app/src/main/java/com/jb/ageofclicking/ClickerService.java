@@ -248,8 +248,7 @@ public class ClickerService extends AccessibilityService implements Constants {
             1000L
         );
     }
-
-
+    
     public void updateTextField(final int viewId, final String newText) {
         updateTextField(viewId, newText, overlay);
     }

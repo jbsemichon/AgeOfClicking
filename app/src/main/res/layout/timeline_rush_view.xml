@@ -14,8 +14,9 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/card_background"
+            app:cardBackgroundColor="@color/card_background"
             app:contentPadding="5dp"
+            app:strokeWidth="0dp"
             android:layout_marginBottom="5dp">
 
             <LinearLayout
@@ -64,7 +65,8 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@color/card_background"
+            app:cardBackgroundColor="@color/card_background"
+            app:strokeWidth="0dp"
             app:contentPadding="5dp">
 
             <LinearLayout
